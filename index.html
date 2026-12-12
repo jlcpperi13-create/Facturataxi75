@@ -36,7 +36,7 @@ button.sec{background:#fff;color:var(--blue);border:2px solid var(--blue)}
 details{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
 summary{font-weight:700;color:var(--blue);font-size:20px;cursor:pointer;min-height:32px}
 .hr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 0;border-bottom:1px solid #dde3ee;font-size:17px}
-.hb{display:flex;gap:8px;width:100%;margin-top:4px}.hb button{font-size:16px;padding:8px 12px;min-height:44px}
+.hb{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:4px}.hb .del{color:#b00020;border-color:#b00020;margin-left:auto}.hb .del.ok{background:#b00020;color:#fff}.hb button{font-size:16px;padding:8px 12px;min-height:44px}
 .hr b{color:var(--blue)}.hr span:last-child{margin-left:auto;font-weight:700}
 .pv{overflow:hidden;padding:0 16px 30px;max-width:932px;margin:0 auto}
 .pvt{max-width:900px;margin:0 auto 6px;font-weight:700;color:#555;font-size:16px}
@@ -101,7 +101,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 
 <fieldset><legend>Factura</legend>
 <div class="g">
-<label>Nº factura<input id="num" inputmode="text" autocomplete="off" placeholder="2026/0001"></label>
+<label>Nº factura<input id="num" inputmode="text" autocomplete="off" placeholder="T 2026/0001"><small style="display:block;font-weight:400;font-size:14px;margin-top:4px">Pon tu número con el formato que quieras; la app sigue sola.</small></label>
 <label>Fecha<input id="fecha" type="date"></label>
 </div></fieldset>
 
@@ -256,10 +256,15 @@ function render(){
 F.forEach(f=>{const v=LS.get('f75_'+f,null);if(v!=null)$(f).value=v});
 T.forEach((t,i)=>$(t).value=LS.get('f75_'+t,DEF[i]||''));
 const YEAR=()=>new Date().getFullYear();
-const RX=/^T\s*(\d{4})\s*\/\s*(\d+)$/i;
 function first(){return 'T '+YEAR()+'/0001'}
-function next(v){const m=String(v).trim().match(RX);if(!m||Number(m[1])!==YEAR())return first();return 'T '+m[1]+'/'+String(Number(m[2])+1).padStart(Math.max(4,m[2].length),'0')}
-{const m=$('num').value.trim().match(RX);if(!m||Number(m[1])!==YEAR())$('num').value=first()}
+function parts(v){const g=[...v.matchAll(/\d+/g)].map(m=>({i:m.index,s:m[0]}));let y=-1;
+ if(g.length>1)y=g.findIndex(x=>x.s.length===4&&+x.s>=2000&&+x.s<=2099);
+ let c=-1;for(let k=g.length-1;k>=0;k--)if(k!==y){c=k;break}return{g,y,c}}
+function put(v,g,m){let o='',p=0;g.forEach((x,k)=>{o+=v.slice(p,x.i)+(k in m?m[k]:x.s);p=x.i+x.s.length});return o+v.slice(p)}
+function roll(v){const{g,y,c}=parts(v);if(y<0||+g[y].s>=YEAR())return v;const m={};m[y]=String(YEAR());if(c>=0)m[c]='1'.padStart(g[c].s[0]==='0'?g[c].s.length:1,'0');return put(v,g,m)}
+function next(v){v=String(v).trim();if(!v)return first();const{g,c}=parts(v);if(c<0)return v+'1';
+ const m={};m[c]=String(Number(g[c].s)+1).padStart(g[c].s.length,'0');return roll(put(v,g,m))}
+{const v=$('num').value.trim();$('num').value=v?roll(v):first()}
 if(!$('fecha').value)$('fecha').value=today();
 if(!$('iva1').value)$('iva1').value='10';
 if(!$('iva2').value)$('iva2').value='21';
@@ -268,7 +273,7 @@ const DATA=['cli','nif','dir','ori','des','imp','tar','supc','sup','pea','peac']
 function clearData(){DATA.forEach(f=>$(f).value='');$('fecha').value=today();$('iva1').value='10';$('iva2').value='21'}
 let hist=[];try{hist=JSON.parse(LS.get('f75_hist','[]'))||[]}catch(e){hist=[]}
 function drawHist(){$('hn').textContent=hist.length;
- $('hl').innerHTML=hist.slice().reverse().map(x=>'<div class="hr"><b>'+esc(x.num)+'</b><span>'+esc(fdate(x.fecha))+'</span><span>'+esc(x.cli||'—')+'</span><span>'+esc(eur(x.tot))+' €</span>'+(x.s?'<div class="hb"><button class="sec" data-g="'+hist.indexOf(x)+'">Guardar PDF</button><button class="sec" data-e="'+hist.indexOf(x)+'">Enviar PDF</button></div>':'')+'</div>').join('')||'<p>Todavía no hay facturas impresas.</p>'}
+ $('hl').innerHTML=hist.slice().reverse().map(x=>'<div class="hr"><b>'+esc(x.num)+'</b><span>'+esc(fdate(x.fecha))+'</span><span>'+esc(x.cli||'—')+'</span><span>'+esc(eur(x.tot))+' €</span>'+'<div class="hb">'+(x.s?'<button class="sec" data-g="'+hist.indexOf(x)+'">Guardar PDF</button><button class="sec" data-e="'+hist.indexOf(x)+'">Enviar PDF</button>':'')+'<button class="sec del" data-d="'+hist.indexOf(x)+'">Borrar</button></div>'+'</div>').join('')||'<p>Todavía no hay facturas impresas.</p>'}
 function sCalc(s){const p1=num(s.iva1),p2=num(s.iva2),imp=r2(num(s.imp)),sup=r2(num(s.sup)),tx=r2(imp+sup),b1=r2(tx/(1+p1/100)),pe=r2(num(s.pea)),b2=r2(pe/(1+p2/100));
  return{p1,p2,imp,sup,tx,b1,c1:r2(tx-b1),pe,b2,c2:r2(pe-b2),tot:r2(tx+pe)}}
 function txt(s){const k=sCalc(s),L=['FACTURA '+s.num,'Fecha: '+fdate(s.fecha),'Cliente: '+(s.cli||'-')+(s.nif?'  NIF: '+s.nif:''),'Dirección: '+(s.dir||'-'),'Origen: '+(s.ori||'-'),'Destino: '+(s.des||'-')];
@@ -332,7 +337,10 @@ async function pdfOf(s){const keep={};[...F,...T].forEach(k=>keep[k]=$(k).value)
  try{return await makePdf()}finally{[...F,...T].forEach(k=>$(k).value=keep[k]);render();fit()}}
 $('bm').onclick=()=>{const p=undo;if(p)sharePdf(p.pdf,p.num,p.tot,p.snap)};
 $('bg').onclick=async()=>{const p=undo;if(!p)return;const b=p.pdf||await pdfOf(p.snap);savePdf(b,pname(p))};
-$('hl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=hist[+(b.dataset.g??b.dataset.e)];if(!x||!x.s)return;
+$('hl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.d!=null){const i=+b.dataset.d,x=hist[i];if(!x)return;
+  if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='¿Borrar '+x.num+'? Pulsa otra vez';setTimeout(()=>{if(b.isConnected){b.classList.remove('ok');b.textContent='Borrar'}},5000);return}
+  hist.splice(i,1);LS.set('f75_hist',JSON.stringify(hist));if(undo&&undo.num===x.num){undo=null;bar('')}drawHist();$('msg').textContent='Factura '+x.num+' borrada del historial.';return}const x=hist[+(b.dataset.g??b.dataset.e)];if(!x||!x.s)return;
  b.disabled=true;const old=b.textContent;b.textContent='Preparando…';
  try{const pdf=await pdfOf(x.s);if(b.dataset.g!=null)savePdf(pdf,pname(x));else await sharePdf(pdf,x.num,x.tot,x.s)}
  catch(err){$('msg').textContent='No se pudo crear el PDF.'}finally{b.disabled=false;b.textContent=old}};
