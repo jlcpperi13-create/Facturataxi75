@@ -1,6 +1,6 @@
 // Facturas Taxi 75 - funciona sin conexión.
 // Al cambiar index.html, sube el número de versión para que los móviles se actualicen.
-const CACHE = 'facturas-v6';
+const CACHE = 'facturas-v8';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
