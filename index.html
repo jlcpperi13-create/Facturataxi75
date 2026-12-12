@@ -140,7 +140,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 <button class="sec" id="bc">Borrar datos</button>
 <button class="sec" id="bt">Datos del titular</button>
 </div>
-<div class="bar" id="bar" hidden><p id="barT"></p><div class="btns" style="margin:8px 0 0"><button id="bs" hidden>Pasar a la siguiente</button><a class="mbtn" id="bm" hidden>Enviar copia por correo</a><button class="sec" id="bu" hidden>Deshacer</button></div></div>
+<div class="bar" id="bar" hidden><p id="barT"></p><div class="btns" style="margin:8px 0 0"><button id="bs" hidden>Pasar a la siguiente</button><button class="mbtn" id="bm" hidden>Enviar copia (PDF)</button><button class="sec" id="bu" hidden>Deshacer</button></div></div>
 <p id="msg"></p>
 <details id="hist"><summary>Facturas emitidas (<span id="hn">0</span>)</summary><div class="btns" style="margin:8px 0"><a class="mbtn" id="bh">Enviar todo el historial por correo</a></div><div id="hl"></div></details>
 
@@ -280,12 +280,35 @@ function bar(t,s,u,m){$('bar').hidden=!t;$('barT').textContent=t||'';$('bs').hid
 function advance(){if(!pending)return;const p=pending;pending=null;
  undo=p;hist.push({num:p.num,fecha:p.fecha,cli:p.cli,tot:p.tot,s:p.snap});LS.set('f75_hist',JSON.stringify(hist));
  clearData();$('num').value=next(p.num);render();drawHist();window.scrollTo(0,0);
- $('bm').href=mailto('Factura '+p.num+' – '+eur(p.tot)+' €',txt(p.snap));bar('Factura '+p.num+' guardada. Ahora toca la '+$('num').value+'.',false,true,true)}
-$('bp').onclick=()=>{mkCopy();
+ bar('Factura '+p.num+' guardada. Ahora toca la '+$('num').value+'.',false,true,true)}
+function pdfJpeg(jpg,w,h){const enc=new TextEncoder(),parts=[],off=[];let len=0;
+ const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+ const PW=595.28,PH=419.53,k=Math.min(PW/w,PH/h),dw=(w*k).toFixed(2),dh=(h*k).toFixed(2),dx=((PW-w*k)/2).toFixed(2),dy=(PH-h*k).toFixed(2);
+ const obj=(n,f)=>{off[n]=len;push(n+' 0 obj\n');f();push('\nendobj\n')};
+ push('%PDF-1.4\n');
+ obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+ obj(2,()=>push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+ obj(3,()=>push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'));
+ obj(4,()=>{push('<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');push(jpg);push('\nendstream')});
+ const cs='q '+dw+' 0 0 '+dh+' '+dx+' '+dy+' cm /Im0 Do Q';
+ obj(5,()=>push('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'));
+ const x=len;push('xref\n0 6\n0000000000 65535 f \n'+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join(''));
+ push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'})}
+async function makePdf(){const s=document.querySelector('.sheet'),c=s.cloneNode(true);
+ c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.style.transform='none';c.style.margin='0';c.style.boxShadow='none';
+ const prev=s.style.transform;s.style.transform='none';const W=s.offsetWidth,H=s.offsetHeight;s.style.transform=prev;
+ const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/]]>/g,'');
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W*2+'" height="'+H*2+'" viewBox="0 0 '+W+' '+H+'"><foreignObject width="'+W+'" height="'+H+'"><div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA['+css+']]></style>'+new XMLSerializer().serializeToString(c)+'</div></foreignObject></svg>';
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+ const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
+ const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return pdfJpeg(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height)}
+$('bp').onclick=async()=>{mkCopy();
  if(!$('cli').value.trim()&&!calc().tot){$('msg').textContent='La factura está vacía: pon al menos el importe o el cliente.';return}
  $('msg').textContent='';
  const snap={};F.forEach(f=>snap[f]=$(f).value);
- pending={num:$('num').value.trim(),fecha:$('fecha').value,cli:$('cli').value.trim(),tot:calc().tot,snap};
+ bar('Preparando la factura…',false,false);let pdf=null;try{pdf=await makePdf()}catch(err){console.log(err)}
+ pending={num:$('num').value.trim(),fecha:$('fecha').value,cli:$('cli').value.trim(),tot:calc().tot,snap,pdf};
  t0=Date.now();wasHidden=false;
  bar('Imprimiendo la factura '+pending.num+'… Al volver se pasa sola a la siguiente.',true,false);
  try{window.print()}catch(e){pending=null;bar('');$('msg').textContent='Este visor no deja imprimir: abre el archivo en Chrome y usa Menú › Imprimir.'}};
@@ -293,7 +316,13 @@ window.addEventListener('afterprint',()=>{if(pending&&Date.now()-t0>1500)advance
 document.addEventListener('visibilitychange',()=>{if(document.hidden)wasHidden=true;else if(pending&&wasHidden)setTimeout(advance,800)});
 window.addEventListener('focus',()=>{if(pending&&Date.now()-t0>1500)setTimeout(advance,800)});
 $('bs').onclick=advance;
-$('bm').onclick=e=>{needMail(e)||($('bm').href=mailto('Factura '+undo.num+' – '+eur(undo.tot)+' €',txt(undo.snap)))};
+$('bm').onclick=async e=>{const p=undo;if(!p)return;
+ const name='Factura '+p.num.replace(/\//g,'-')+'.pdf',subj='Factura '+p.num+' – '+eur(p.tot)+' €';
+ if(p.pdf){const f=new File([p.pdf],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:subj,text:subj});return}catch(err){if(err&&err.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  $('msg').textContent='PDF descargado ('+name+'). Adjúntalo en el correo.'}
+ if($('mail').value.trim())location.href=mailto(subj,txt(p.snap))};
 $('bh').onclick=e=>{if(needMail(e))return;if(!hist.length){e.preventDefault();$('msg').textContent='No hay facturas en el historial.';return}
  const body=hist.map(x=>x.s?txt(x.s):('FACTURA '+x.num+'\nFecha: '+fdate(x.fecha)+'\nCliente: '+(x.cli||'-')+'\nTOTAL: '+eur(x.tot)+' €')).join('\n\n----------\n\n');
  const tot=r2(hist.reduce((a,x)=>a+x.tot,0));
