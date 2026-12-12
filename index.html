@@ -36,6 +36,7 @@ button.sec{background:#fff;color:var(--blue);border:2px solid var(--blue)}
 details{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}
 summary{font-weight:700;color:var(--blue);font-size:20px;cursor:pointer;min-height:32px}
 .hr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 0;border-bottom:1px solid #dde3ee;font-size:17px}
+.hb{display:flex;gap:8px;width:100%;margin-top:4px}.hb button{font-size:16px;padding:8px 12px;min-height:44px}
 .hr b{color:var(--blue)}.hr span:last-child{margin-left:auto;font-weight:700}
 .pv{overflow:hidden;padding:0 16px 30px;max-width:932px;margin:0 auto}
 .pvt{max-width:900px;margin:0 auto 6px;font-weight:700;color:#555;font-size:16px}
@@ -140,7 +141,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 <button class="sec" id="bc">Borrar datos</button>
 <button class="sec" id="bt">Datos del titular</button>
 </div>
-<div class="bar" id="bar" hidden><p id="barT"></p><div class="btns" style="margin:8px 0 0"><button id="bs" hidden>Pasar a la siguiente</button><button class="mbtn" id="bm" hidden>Enviar copia (PDF)</button><button class="sec" id="bu" hidden>Deshacer</button></div></div>
+<div class="bar" id="bar" hidden><p id="barT"></p><div class="btns" style="margin:8px 0 0"><button id="bs" hidden>Pasar a la siguiente</button><button class="mbtn" id="bm" hidden>Enviar copia (PDF)</button><button class="mbtn" id="bg" hidden>Guardar PDF</button><button class="sec" id="bu" hidden>Deshacer</button></div></div>
 <p id="msg"></p>
 <details id="hist"><summary>Facturas emitidas (<span id="hn">0</span>)</summary><div class="btns" style="margin:8px 0"><a class="mbtn" id="bh">Enviar todo el historial por correo</a></div><div id="hl"></div></details>
 
@@ -265,7 +266,7 @@ const DATA=['cli','nif','ori','des','imp','tar','supc','sup','pea','peac'];
 function clearData(){DATA.forEach(f=>$(f).value='');$('fecha').value=today();$('iva1').value='10';$('iva2').value='21'}
 let hist=[];try{hist=JSON.parse(LS.get('f75_hist','[]'))||[]}catch(e){hist=[]}
 function drawHist(){$('hn').textContent=hist.length;
- $('hl').innerHTML=hist.slice().reverse().map(x=>'<div class="hr"><b>'+esc(x.num)+'</b><span>'+esc(fdate(x.fecha))+'</span><span>'+esc(x.cli||'—')+'</span><span>'+esc(eur(x.tot))+' €</span></div>').join('')||'<p>Todavía no hay facturas impresas.</p>'}
+ $('hl').innerHTML=hist.slice().reverse().map(x=>'<div class="hr"><b>'+esc(x.num)+'</b><span>'+esc(fdate(x.fecha))+'</span><span>'+esc(x.cli||'—')+'</span><span>'+esc(eur(x.tot))+' €</span>'+(x.s?'<div class="hb"><button class="sec" data-g="'+hist.indexOf(x)+'">Guardar PDF</button><button class="sec" data-e="'+hist.indexOf(x)+'">Enviar PDF</button></div>':'')+'</div>').join('')||'<p>Todavía no hay facturas impresas.</p>'}
 function sCalc(s){const p1=num(s.iva1),p2=num(s.iva2),imp=r2(num(s.imp)),sup=r2(num(s.sup)),tx=r2(imp+sup),b1=r2(tx/(1+p1/100)),pe=r2(num(s.pea)),b2=r2(pe/(1+p2/100));
  return{p1,p2,imp,sup,tx,b1,c1:r2(tx-b1),pe,b2,c2:r2(pe-b2),tot:r2(tx+pe)}}
 function txt(s){const k=sCalc(s),L=['FACTURA '+s.num,'Fecha: '+fdate(s.fecha),'Cliente: '+(s.cli||'-')+(s.nif?'  NIF: '+s.nif:''),'Origen: '+(s.ori||'-'),'Destino: '+(s.des||'-')];
@@ -276,7 +277,7 @@ function txt(s){const k=sCalc(s),L=['FACTURA '+s.num,'Fecha: '+fdate(s.fecha),'C
 function mailto(subj,body){return 'mailto:'+encodeURIComponent($('mail').value.trim())+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)}
 function needMail(e){if(!$('mail').value.trim()){e.preventDefault();$('ft').hidden=false;$('mail').focus();$('msg').textContent='Primero pon el correo donde guardar las copias (en Datos del titular).';return true}return false}
 let pending=null,undo=null,t0=0,wasHidden=false;
-function bar(t,s,u,m){$('bar').hidden=!t;$('barT').textContent=t||'';$('bs').hidden=!s;$('bu').hidden=!u;$('bm').hidden=!m}
+function bar(t,s,u,m){$('bar').hidden=!t;$('barT').textContent=t||'';$('bs').hidden=!s;$('bu').hidden=!u;$('bm').hidden=!m;$('bg').hidden=!m}
 function advance(){if(!pending)return;const p=pending;pending=null;
  undo=p;hist.push({num:p.num,fecha:p.fecha,cli:p.cli,tot:p.tot,s:p.snap});LS.set('f75_hist',JSON.stringify(hist));
  clearData();$('num').value=next(p.num);render();drawHist();window.scrollTo(0,0);
@@ -306,7 +307,7 @@ async function makePdf(){const s=document.querySelector('.sheet'),c=s.cloneNode(
 $('bp').onclick=async()=>{mkCopy();
  if(!$('cli').value.trim()&&!calc().tot){$('msg').textContent='La factura está vacía: pon al menos el importe o el cliente.';return}
  $('msg').textContent='';
- const snap={};F.forEach(f=>snap[f]=$(f).value);
+ const snap={};F.forEach(f=>snap[f]=$(f).value);T.forEach(t=>snap[t]=$(t).value);
  bar('Preparando la factura…',false,false);let pdf=null;try{pdf=await makePdf()}catch(err){console.log(err)}
  pending={num:$('num').value.trim(),fecha:$('fecha').value,cli:$('cli').value.trim(),tot:calc().tot,snap,pdf};
  t0=Date.now();wasHidden=false;
@@ -316,13 +317,24 @@ window.addEventListener('afterprint',()=>{if(pending&&Date.now()-t0>1500)advance
 document.addEventListener('visibilitychange',()=>{if(document.hidden)wasHidden=true;else if(pending&&wasHidden)setTimeout(advance,800)});
 window.addEventListener('focus',()=>{if(pending&&Date.now()-t0>1500)setTimeout(advance,800)});
 $('bs').onclick=advance;
-$('bm').onclick=async e=>{const p=undo;if(!p)return;
- const name='Factura '+p.num.replace(/\//g,'-')+'.pdf',subj='Factura '+p.num+' – '+eur(p.tot)+' €';
- if(p.pdf){const f=new File([p.pdf],name,{type:'application/pdf'});
+const pname=p=>'Factura '+p.num.replace(/\//g,'-')+'.pdf';
+function savePdf(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+ $('msg').textContent='Guardado en Descargas: '+name}
+async function sharePdf(blob,num,tot,snap){const name=pname({num}),subj='Factura '+num+' – '+eur(tot)+' €';
+ if(blob){const f=new File([blob],name,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:subj,text:subj});return}catch(err){if(err&&err.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();
-  $('msg').textContent='PDF descargado ('+name+'). Adjúntalo en el correo.'}
- if($('mail').value.trim())location.href=mailto(subj,txt(p.snap))};
+  savePdf(blob,name);$('msg').textContent='PDF guardado en Descargas ('+name+'). Adjúntalo en el correo.'}
+ if($('mail').value.trim())location.href=mailto(subj,txt(snap))}
+async function pdfOf(s){const keep={};[...F,...T].forEach(k=>keep[k]=$(k).value);
+ [...F,...T].forEach(k=>{if(s[k]!=null)$(k).value=s[k]});render();
+ try{return await makePdf()}finally{[...F,...T].forEach(k=>$(k).value=keep[k]);render();fit()}}
+$('bm').onclick=()=>{const p=undo;if(p)sharePdf(p.pdf,p.num,p.tot,p.snap)};
+$('bg').onclick=async()=>{const p=undo;if(!p)return;const b=p.pdf||await pdfOf(p.snap);savePdf(b,pname(p))};
+$('hl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const x=hist[+(b.dataset.g??b.dataset.e)];if(!x||!x.s)return;
+ b.disabled=true;const old=b.textContent;b.textContent='Preparando…';
+ try{const pdf=await pdfOf(x.s);if(b.dataset.g!=null)savePdf(pdf,pname(x));else await sharePdf(pdf,x.num,x.tot,x.s)}
+ catch(err){$('msg').textContent='No se pudo crear el PDF.'}finally{b.disabled=false;b.textContent=old}};
+
 $('bh').onclick=e=>{if(needMail(e))return;if(!hist.length){e.preventDefault();$('msg').textContent='No hay facturas en el historial.';return}
  const body=hist.map(x=>x.s?txt(x.s):('FACTURA '+x.num+'\nFecha: '+fdate(x.fecha)+'\nCliente: '+(x.cli||'-')+'\nTOTAL: '+eur(x.tot)+' €')).join('\n\n----------\n\n');
  const tot=r2(hist.reduce((a,x)=>a+x.tot,0));
