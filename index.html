@@ -110,6 +110,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 <label>Recibí de D./Dña.<input id="cli" autocomplete="off"></label>
 <label>N.I.F.<input id="nif" autocomplete="off"></label>
 </div>
+<label style="margin-top:10px">Dirección del cliente<input id="dir" autocomplete="off" placeholder="Calle, número, CP y ciudad"></label>
 <div class="g" style="margin-top:10px">
 <label>Origen<input id="ori"></label>
 <label>Destino<input id="des"></label>
@@ -173,6 +174,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
   <div class="tit" id="pTit"></div>
  </div>
  <div class="row"><div class="l">Recibín de D.<small>(He recibido de Don)</small></div><div class="v" id="pCli"></div><div class="l">N.I.F.:</div><div class="v" style="flex:.45" id="pNif"></div></div>
+ <div class="row"><div class="l">Enderezo:<small>(Dirección)</small></div><div class="v" id="pDir"></div></div>
  <div class="row"><div class="l">a cantidade de<small>(la cantidad de)</small></div><div class="v" id="pLet"></div></div>
  <div class="row"><div class="l" style="font-size:8pt">Euros polo servicio de taxi seguinte <i>(Euros por el servicio de taxi siguiente)</i></div></div>
  <div class="row"><div class="l">Orixen:<small>(Origen)</small></div><div class="v" id="pOri"></div></div>
@@ -215,7 +217,7 @@ function words(n){if(n===0)return'cero';let s='';const m=Math.floor(n/1e6),k=Mat
  if(r)s+=n999(r);return s.trim()}
 function letras(t){const e=Math.floor(t+1e-9),c=Math.round((t-e)*100);let s=words(e)+(e===1?' euro':' euros');if(c)s+=' con '+words(c)+(c===1?' céntimo':' céntimos');return s.charAt(0).toUpperCase()+s.slice(1)}
 
-const F=['num','fecha','cli','nif','ori','des','imp','tar','supc','sup','iva1','pea','peac','iva2'];
+const F=['num','fecha','cli','nif','dir','ori','des','imp','tar','supc','sup','iva1','pea','peac','iva2'];
 const T=['t1','t2','t3','t4','t5','mail'];
 
 function calc(){
@@ -233,12 +235,12 @@ function render(){
  $('tot').textContent='TOTAL: '+eur(k.tot)+' €';
  $('pNum').textContent=$('num').value;
  $('pTit').innerHTML=T.map((t,i)=>{const v=esc($(t).value);return i===0?'<b>'+v+'</b>':v}).filter(Boolean).join('<br>');
- $('pCli').textContent=$('cli').value;$('pNif').textContent=$('nif').value;
+ $('pCli').textContent=$('cli').value;$('pNif').textContent=$('nif').value;$('pDir').textContent=$('dir').value;
  $('pOri').textContent=$('ori').value;$('pDes').textContent=$('des').value;
  $('pLet').textContent=k.tot?letras(k.tot):'';
  $('pFec').textContent=fdate($('fecha').value);
- const resp=$('t1').value.trim()||'el titular del taxi';
- $('pRg').textContent='Protección de datos (RGPD UE 2016/679 y LOPDGDD 3/2018): el responsable del tratamiento es '+resp+'. Los datos de esta factura se usan solo para emitirla y cumplir las obligaciones fiscales y contables, con base en la prestación del servicio de transporte y en la obligación legal, y se conservan durante los plazos que marca la ley. No se ceden a terceros salvo obligación legal. Puede ejercer sus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad dirigiéndose al titular en la dirección o el correo indicados arriba, y reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).';
+ const resp=$('t1').value.trim()||'el titular',nifm=T.slice(1,5).map(t=>$(t).value).join(' ').match(/N\.?I\.?F\.?:?\s*([0-9A-Z]{8,9})/i);
+ $('pRg').textContent='Le informamos de que '+resp+(nifm?', con NIF '+nifm[1].toUpperCase():'')+', será el responsable del tratamiento de los datos que usted nos facilita voluntariamente por cualquiera de nuestros medios de recogida de información, con la finalidad de facturar los servicios prestados. La base legítima para el tratamiento es el cumplimiento de las obligaciones legales. Sus datos no se cederán a terceros, salvo por las obligaciones legales aplicables o con su consentimiento expreso, y serán almacenados durante el plazo máximo exigido por la normativa fiscal. Para ejercer sus derechos como interesado, o para obtener más información, diríjase por escrito a la dirección postal o al correo electrónico del responsable del tratamiento indicados en este documento. Usted también podrá presentar las reclamaciones pertinentes ante la Agencia Española de Protección de Datos.';
  const rows=[];
  if(k.tx){
   rows.push(['Servicio taxi'+($('tar').value?' – '+$('tar').value:''),'','','',eur(k.imp)]);
@@ -262,14 +264,14 @@ if(!$('fecha').value)$('fecha').value=today();
 if(!$('iva1').value)$('iva1').value='10';
 if(!$('iva2').value)$('iva2').value='21';
 document.addEventListener('input',()=>{render();fit();mkCopy()});
-const DATA=['cli','nif','ori','des','imp','tar','supc','sup','pea','peac'];
+const DATA=['cli','nif','dir','ori','des','imp','tar','supc','sup','pea','peac'];
 function clearData(){DATA.forEach(f=>$(f).value='');$('fecha').value=today();$('iva1').value='10';$('iva2').value='21'}
 let hist=[];try{hist=JSON.parse(LS.get('f75_hist','[]'))||[]}catch(e){hist=[]}
 function drawHist(){$('hn').textContent=hist.length;
  $('hl').innerHTML=hist.slice().reverse().map(x=>'<div class="hr"><b>'+esc(x.num)+'</b><span>'+esc(fdate(x.fecha))+'</span><span>'+esc(x.cli||'—')+'</span><span>'+esc(eur(x.tot))+' €</span>'+(x.s?'<div class="hb"><button class="sec" data-g="'+hist.indexOf(x)+'">Guardar PDF</button><button class="sec" data-e="'+hist.indexOf(x)+'">Enviar PDF</button></div>':'')+'</div>').join('')||'<p>Todavía no hay facturas impresas.</p>'}
 function sCalc(s){const p1=num(s.iva1),p2=num(s.iva2),imp=r2(num(s.imp)),sup=r2(num(s.sup)),tx=r2(imp+sup),b1=r2(tx/(1+p1/100)),pe=r2(num(s.pea)),b2=r2(pe/(1+p2/100));
  return{p1,p2,imp,sup,tx,b1,c1:r2(tx-b1),pe,b2,c2:r2(pe-b2),tot:r2(tx+pe)}}
-function txt(s){const k=sCalc(s),L=['FACTURA '+s.num,'Fecha: '+fdate(s.fecha),'Cliente: '+(s.cli||'-')+(s.nif?'  NIF: '+s.nif:''),'Origen: '+(s.ori||'-'),'Destino: '+(s.des||'-')];
+function txt(s){const k=sCalc(s),L=['FACTURA '+s.num,'Fecha: '+fdate(s.fecha),'Cliente: '+(s.cli||'-')+(s.nif?'  NIF: '+s.nif:''),'Dirección: '+(s.dir||'-'),'Origen: '+(s.ori||'-'),'Destino: '+(s.des||'-')];
  if(k.tx){L.push('Servicio taxi'+(s.tar?' ('+s.tar+')':'')+': '+eur(k.imp)+' €');if(k.sup)L.push('Suplementos'+(s.supc?' por '+s.supc:'')+': '+eur(k.sup)+' €');
   L.push('  Base '+eur(k.b1)+' € + IVA '+k.p1+'% '+eur(k.c1)+' € = '+eur(k.tx)+' €')}
  if(k.pe)L.push('Autopista'+(s.peac?' ('+s.peac+')':'')+': base '+eur(k.b2)+' € + IVA '+k.p2+'% '+eur(k.c2)+' € = '+eur(k.pe)+' €');
