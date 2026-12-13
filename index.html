@@ -77,21 +77,30 @@ tr.t td{border-top:1.4px solid #16305f;border-bottom:0;font-weight:700;font-size
 /* ---- Modelo A4 (empresas) ---- */
 body.m4 .only5,body:not(.m4) .only4,body.m4 #ppap{display:none!important}
 body.m4 .sheet:not(.s4),body:not(.m4) .s4{display:none!important}
-.s4{min-height:297mm;padding:20mm 17mm 14mm;color:#000;font:10.5pt/1.4 Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+.s4{min-height:297mm;padding:13mm 16mm 10mm;color:#000;font:10pt/1.35 Calibri,Carlito,"Segoe UI",Arial,sans-serif}
 .a4h{display:grid;grid-template-columns:1fr 1fr;gap:8mm;align-items:end}
 .a4m{font-size:22pt;font-weight:700;line-height:1.1;margin-bottom:1.5mm}
-.a4ti{font-size:15pt;font-weight:700;margin:12mm 0 7mm}
+.a4ti{font-size:15pt;font-weight:700;margin:7mm 0 5mm}
 .a4g{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
-.a4f{margin-bottom:5mm}.a4f>b{display:block}
-.a4c{font-weight:700;margin-bottom:5mm;min-height:14mm}
-.a4l{display:grid;grid-template-columns:1fr 1fr auto;gap:4mm;border-top:1.3px solid #000;border-bottom:1.3px solid #000;min-height:70mm;padding:3mm 2mm;align-content:start;margin-top:1mm}
-.a4b{display:grid;row-gap:.8mm;margin-top:7mm;text-align:right;width:max-content}
+.a4f{margin-bottom:3.5mm}.a4f>b{display:block}
+.a4c{font-weight:700;margin-bottom:3.5mm;min-height:10mm}
+.a4l{border-top:1.3px solid #000;border-bottom:1.3px solid #000;min-height:45mm;padding:2.5mm 0;margin-top:1mm}
+.a4hd{display:flex;gap:10mm;margin:0 2mm 2mm}
+.a4rs{display:grid}
+.a4rs>span{padding:.6mm 2mm;border-bottom:.5px solid #bbb;font-size:9.5pt;line-height:1.3}
+.a4rs>.n{text-align:right;white-space:nowrap}
+.a4rs>.h{font-size:8.5pt;font-weight:700;border-bottom:1px solid #000}
+.sv{border:2px solid var(--line);border-radius:10px;padding:10px;margin:0 0 10px;background:#f8fafd}
+.sv .del{margin-top:8px;font-size:16px;padding:8px 12px;min-height:44px;color:#b00020;border-color:#b00020}
+.sv .del.ok{background:#b00020;color:#fff}
+.svn{font-weight:700;color:var(--blue);margin-bottom:4px}
+.a4b{display:grid;row-gap:.6mm;margin-top:4mm;text-align:right;width:max-content}
 .a4b .lb{text-align:left;font-weight:700}
-.a4t{display:grid;grid-template-columns:62mm 52mm 14mm;background:#d9d9d9;padding:1.2mm 1.5mm;margin-top:7mm;width:max-content}
+.a4t{display:grid;grid-template-columns:62mm 52mm 14mm;background:#d9d9d9;padding:1.2mm 1.5mm;margin-top:4mm;width:max-content}
 .a4t b:nth-child(2){text-align:right;padding-right:4mm}
-.a4p{margin-top:7mm}
-.a4rg{font-size:7.2pt;line-height:1.35;text-align:justify;margin:9mm 0 0}
-.a4rg+.a4rg{margin-top:3mm;font-style:italic}
+.a4p{margin-top:5mm}
+.a4rg{font-size:7pt;line-height:1.3;text-align:justify;margin:6mm 0 0}
+.a4rg+.a4rg{margin-top:2mm;font-style:italic}
 body.full{overflow:hidden;background:#33404f}
 body.full .editor,body.full .pvt{display:none}
 body.full .vbar{display:flex;gap:10px;align-items:center;justify-content:space-between;position:fixed;inset:0 0 auto 0;z-index:9;background:#1d3f8f;color:#fff;padding:8px 10px;font-weight:700;font-size:17px}
@@ -143,24 +152,30 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 <div class="g">
 <label>Concepto<input id="con" placeholder="Servizo de taxi | Taxi service"></label>
 <label>Periodo / detalle<input id="per" placeholder="Vacío: pone el mes de la fecha"></label>
-<label>Nº de servicios<input id="nser" inputmode="numeric" placeholder="3"></label>
 <label>Forma de pago<input id="fpag" placeholder="Transferencia bancaria"></label>
 </div>
-<small style="display:block;font-size:15px;margin-top:8px">En "Importe" pon el total de los servicios con IVA; si hubo autopista, ponla aparte abajo.</small></fieldset>
+</fieldset>
+
+<fieldset class="only4"><legend>Servicios de la factura</legend>
+<input type="hidden" id="svc">
+<div id="sl"></div>
+<button type="button" id="sa">+ Añadir servicio</button>
+<p id="svm" style="color:#a00;font-weight:700;margin:8px 0 0"></p>
+</fieldset>
 
 <fieldset><legend>Servicio de taxi</legend>
 <div class="g">
-<label>Importe taxímetro (€, IVA incluido)<input id="imp" inputmode="decimal" placeholder="0,00"></label>
+<label class="only5">Importe taxímetro (€, IVA incluido)<input id="imp" inputmode="decimal" placeholder="0,00"></label>
 <label class="only5">Tarifa (texto)<input id="tar" placeholder="Tarifa 1 / Tarifa fija"></label>
 <label class="only5">Suplementos por<input id="supc" placeholder="Maletas, aeropuerto…"></label>
-<label>Importe suplementos (€)<input id="sup" inputmode="decimal" placeholder="0,00"></label>
+<label class="only5">Importe suplementos (€)<input id="sup" inputmode="decimal" placeholder="0,00"></label>
 <label>IVA servicio %<input id="iva1" inputmode="decimal" value="10"></label>
 </div>
 <div class="calc" id="c1"></div></fieldset>
 
 <fieldset><legend>Autopista (peaje)</legend>
 <div class="g">
-<label>Importe peaje (€, IVA incluido)<input id="pea" inputmode="decimal" placeholder="0,00"></label>
+<label class="only5">Importe peaje (€, IVA incluido)<input id="pea" inputmode="decimal" placeholder="0,00"></label>
 <label class="only5">Tramo (texto)<input id="peac" placeholder="AP-9 Santiago–A Coruña"></label>
 <label>IVA peaje %<input id="iva2" inputmode="decimal" value="21"></label>
 </div>
@@ -250,7 +265,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
   </div>
  </div>
  <div class="a4f" style="margin-top:3mm"><b>CONCEPTO | <i>DESCRIPTION</i>:</b><span id="qCon"></span></div>
- <div class="a4l"><span id="qPer"></span><span id="qSer"></span><span id="qImp"></span></div>
+ <div class="a4l"><div class="a4hd"><span id="qPer"></span><span id="qSer"></span></div><div class="a4rs" id="qRows"></div></div>
  <div class="a4b" id="qBas"></div>
  <div class="a4t"><b>TOTAL FACTURA | <i>TOTAL INVOICE</i>:</b><b id="qTot"></b><b>EUR</b></div>
  <div class="a4g a4p"><b>FORMA DE PAGAMENTO | <i>PAYMENT METHOD</i>:</b><div id="qPag"></div></div>
@@ -282,7 +297,7 @@ function words(n){if(n===0)return'cero';let s='';const m=Math.floor(n/1e6),k=Mat
  if(r)s+=n999(r);return s.trim()}
 function letras(t){const e=Math.floor(t+1e-9),c=Math.round((t-e)*100);let s=words(e)+(e===1?' euro':' euros');if(c)s+=' con '+words(c)+(c===1?' céntimo':' céntimos');return s.charAt(0).toUpperCase()+s.slice(1)}
 
-const F=['num','fecha','cli','nif','dir','ori','des','imp','tar','supc','sup','iva1','pea','peac','iva2','cem','con','per','nser','fpag'];
+const F=['num','fecha','cli','nif','dir','ori','des','imp','tar','supc','sup','iva1','pea','peac','iva2','cem','con','per','fpag','svc'];
 const T=['t1','t2','t3','t4','t5','mail'];
 const T4=['t6','t7','t8','t9','t10'];
 const KEYS=()=>[...F,...T,...T4];
@@ -293,8 +308,12 @@ const ENG=['January','February','March','April','May','June','July','August','Se
 const bil=s=>{const i=s.indexOf('|');return i<0?esc(s):esc(s.slice(0,i+1))+' <i>'+esc(s.slice(i+1).trim())+'</i>'};
 const dmy=s=>s?s.split('-').reverse().join('/'):'';
 
+function sums(v){let a=[];try{a=JSON.parse(v||'[]')}catch(e){}if(!Array.isArray(a))a=[];
+ return{a,imp:r2(a.reduce((t,x)=>t+num(x.i),0)),pea:r2(a.reduce((t,x)=>t+num(x.p),0))}}
 function calc(){
  const p1=num($('iva1').value),p2=num($('iva2').value);
+ if(isA4()){const S=sums($('svc').value),b1=r2(S.imp/(1+p1/100)),b2=r2(S.pea/(1+p2/100));
+  return{p1,p2,tx:S.imp,b1,c1:r2(S.imp-b1),pe:S.pea,b2,c2:r2(S.pea-b2),tot:r2(S.imp+S.pea),imp:S.imp,sup:0}}
  const tx=r2(num($('imp').value)+num($('sup').value));
  const b1=r2(tx/(1+p1/100)),c1=r2(tx-b1);
  const pe=r2(num($('pea').value));
@@ -345,8 +364,14 @@ function renderA4(k){
  $('qCon').innerHTML=bil(v('con')||'Servizo de taxi | Taxi service');
  const m=v('fecha')?+v('fecha').split('-')[1]-1:new Date().getMonth();
  $('qPer').innerHTML=bil(v('per')||GAL[m]+' | '+ENG[m]);
- $('qSer').innerHTML=v('nser')?'<b>SERVIZOS | <i>SERVICES</i>:</b> '+esc(v('nser')):'';
- $('qImp').textContent=k.tot?eur(k.tot):'';
+ const a=sums(v('svc')).a,hp=a.some(x=>num(x.p));
+ $('qSer').innerHTML=a.length?'<b>SERVIZOS | <i>SERVICES</i>:</b> '+a.length:'';
+ const h=hp?['DATA | <i>DATE</i>','TRAXECTO | <i>ROUTE</i>','TAXI','AUTOPISTA | <i>TOLL</i>','TOTAL']:['DATA | <i>DATE</i>','TRAXECTO | <i>ROUTE</i>','IMPORTE | <i>AMOUNT</i>'];
+ $('qRows').style.gridTemplateColumns=hp?'20mm 1fr auto auto auto':'20mm 1fr auto';
+ $('qRows').innerHTML=a.length?h.map((x,i)=>'<span class="h'+(i>1?' n':'')+'">'+x+'</span>').join('')+a.map(x=>{const i=num(x.i),p=num(x.p);
+  return '<span>'+esc(dmy(x.f||''))+'</span><span>'+esc(x.t||'')+'</span>'+(hp?'<span class="n">'+eur(i)+'</span><span class="n">'+(p?eur(p):'')+'</span>':'')+'<span class="n">'+eur(r2(i+p))+'</span>'}).join(''):'';
+ const over=$('s4').offsetHeight>302*96/25.4;
+ $('svm').textContent=over?'No caben tantos servicios en una hoja A4. Haz dos facturas o quita alguno.':'';
  const cols=[];if(k.tx||!k.pe)cols.push([k.b1,k.p1,k.c1]);if(k.pe)cols.push([k.b2,k.p2,k.c2]);
  const pc=p=>p.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
  const line=(l,f,u)=>'<span class="lb">'+l+'</span>'+cols.map(c=>'<span>'+f(c)+'</span>').join('')+'<span>'+u+'</span>';
@@ -373,14 +398,19 @@ if(!$('fecha').value)$('fecha').value=today();
 if(!$('iva1').value)$('iva1').value='10';
 if(!$('iva2').value)$('iva2').value='21';
 document.addEventListener('input',()=>{render();fit();mkCopy()});
-const DATA=['cli','nif','dir','ori','des','imp','tar','supc','sup','pea','peac','cem','per','nser'];
-function clearData(){DATA.forEach(f=>$(f).value='');$('fecha').value=today();$('iva1').value='10';$('iva2').value='21'}
+const DATA=['cli','nif','dir','ori','des','imp','tar','supc','sup','pea','peac','cem','per','svc'];
+function clearData(){DATA.forEach(f=>$(f).value='');drawSvc();$('fecha').value=today();$('iva1').value='10';$('iva2').value='21'}
 let hist=[];try{hist=JSON.parse(LS.get('f75_hist','[]'))||[]}catch(e){hist=[]}
 function drawHist(){$('hn').textContent=hist.length;
  $('hl').innerHTML=hist.slice().reverse().map(x=>'<div class="hr"><b>'+esc(x.num)+(x.m==='a4'?' (A4)':'')+'</b><span>'+esc(fdate(x.fecha))+'</span><span>'+esc(x.cli||'—')+'</span><span>'+esc(eur(x.tot))+' €</span>'+'<div class="hb">'+(x.s?'<button class="sec" data-g="'+hist.indexOf(x)+'">Guardar PDF</button><button class="sec" data-e="'+hist.indexOf(x)+'">Enviar PDF</button>':'')+'<button class="sec del" data-d="'+hist.indexOf(x)+'">Borrar</button></div>'+'</div>').join('')||'<p>Todavía no hay facturas impresas.</p>'}
-function sCalc(s){const p1=num(s.iva1),p2=num(s.iva2),imp=r2(num(s.imp)),sup=r2(num(s.sup)),tx=r2(imp+sup),b1=r2(tx/(1+p1/100)),pe=r2(num(s.pea)),b2=r2(pe/(1+p2/100));
+function sCalc(s){const S=s.mod==='a4'?sums(s.svc):null;const p1=num(s.iva1),p2=num(s.iva2),imp=S?S.imp:r2(num(s.imp)),sup=S?0:r2(num(s.sup)),tx=r2(imp+sup),b1=r2(tx/(1+p1/100)),pe=S?S.pea:r2(num(s.pea)),b2=r2(pe/(1+p2/100));
  return{p1,p2,imp,sup,tx,b1,c1:r2(tx-b1),pe,b2,c2:r2(pe-b2),tot:r2(tx+pe)}}
-function txt(s){const k=sCalc(s),L=['FACTURA '+s.num,'Fecha: '+fdate(s.fecha),'Cliente: '+(s.cli||'-')+(s.nif?'  NIF: '+s.nif:''),'Dirección: '+(s.dir||'-'),'Origen: '+(s.ori||'-'),'Destino: '+(s.des||'-')];
+function txt(s){const k=sCalc(s),L=['FACTURA '+s.num,'Fecha: '+fdate(s.fecha),'Cliente: '+(s.cli||'-')+(s.nif?'  NIF: '+s.nif:''),'Dirección: '+(s.dir||'-')];
+ if(s.mod==='a4'){const a=sums(s.svc).a;L.push('Servicios: '+a.length);a.forEach(x=>L.push('- '+dmy(x.f||'')+' '+(x.t||'')+': '+eur(num(x.i))+' €'+(num(x.p)?' + autopista '+eur(num(x.p))+' €':'')));
+  L.push('Taxi: base '+eur(k.b1)+' € + IVA '+k.p1+'% '+eur(k.c1)+' € = '+eur(k.tx)+' €');
+  if(k.pe)L.push('Autopista: base '+eur(k.b2)+' € + IVA '+k.p2+'% '+eur(k.c2)+' € = '+eur(k.pe)+' €');
+  L.push('TOTAL: '+eur(k.tot)+' €  ('+letras(k.tot)+')');return L.join('\n')}
+ L.push('Origen: '+(s.ori||'-'),'Destino: '+(s.des||'-'));
  if(k.tx){L.push('Servicio taxi'+(s.tar?' ('+s.tar+')':'')+': '+eur(k.imp)+' €');if(k.sup)L.push('Suplementos'+(s.supc?' por '+s.supc:'')+': '+eur(k.sup)+' €');
   L.push('  Base '+eur(k.b1)+' € + IVA '+k.p1+'% '+eur(k.c1)+' € = '+eur(k.tx)+' €')}
  if(k.pe)L.push('Autopista'+(s.peac?' ('+s.peac+')':'')+': base '+eur(k.b2)+' € + IVA '+k.p2+'% '+eur(k.c2)+' € = '+eur(k.pe)+' €');
@@ -416,6 +446,7 @@ async function makePdf(){const s=act(),c=s.cloneNode(true);
  const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
  const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return pdfJpeg(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height,isA4())}
 $('bp').onclick=async()=>{mkCopy();
+ if(isA4()&&$('svm').textContent){$('msg').textContent=$('svm').textContent;return}
  if(!$('cli').value.trim()&&!calc().tot){$('msg').textContent='La factura está vacía: pon al menos el importe o el cliente.';return}
  $('msg').textContent='';
  const snap={mod:isA4()?'a4':'a5'};KEYS().forEach(f=>snap[f]=$(f).value);
@@ -455,7 +486,7 @@ $('bh').onclick=e=>{if(needMail(e))return;if(!hist.length){e.preventDefault();$(
  $('bh').href=mailto('Historial facturas Taxi 75 ('+hist[0].num+' a '+hist[hist.length-1].num+')',body+'\n\n==========\n'+hist.length+' facturas. Suma: '+eur(tot)+' €')};
 $('bu').onclick=()=>{if(!undo)return;const p=undo;undo=null;
  const i=hist.map(x=>x.num).lastIndexOf(p.num);if(i>-1)hist.splice(i,1);LS.set('f75_hist',JSON.stringify(hist));
- F.forEach(f=>{if(p.snap[f]!=null)$(f).value=p.snap[f]});setMod(p.snap.mod||'a5');drawHist();bar('Recuperada la factura '+p.num+'. Puedes volver a imprimirla.',false,false)};
+ F.forEach(f=>{if(p.snap[f]!=null)$(f).value=p.snap[f]});setMod(p.snap.mod||'a5');drawSvc();drawHist();bar('Recuperada la factura '+p.num+'. Puedes volver a imprimirla.',false,false)};
 function fit(){const s=act(),pv=document.querySelector('.pv');s.style.transform='';pv.style.height='';pv.style.top='';
  if(!document.body.classList.contains('full')){const k=Math.min(1,(pv.clientWidth-32)/s.offsetWidth);s.style.transform='scale('+k+')';pv.style.height=(s.offsetHeight*k+30)+'px';return}
  const bh=document.querySelector('.vbar').offsetHeight;pv.style.top=bh+'px';const k=Math.min((innerWidth-16)/s.offsetWidth,(innerHeight-bh-16)/s.offsetHeight,2);s.style.transform='scale('+k+')';
@@ -481,6 +512,22 @@ function setMod(m,temp){const a4=m==='a4';document.body.classList.toggle('m4',a4
  if(a4){document.body.classList.remove('a4');$('pg').textContent='@page{size:A4 portrait;margin:0}';mkCopy()}
  else setPap(LS.get('f75_pap','a5'));
  $('pvt').textContent=a4?'Vista previa (A4 vertical)':'Vista previa (A5 apaisado)';render();fit()}
+function svList(){return sums($('svc').value).a}
+function svSave(a){$('svc').value=JSON.stringify(a)}
+function drawSvc(){const a=svList();
+ $('sl').innerHTML=a.map((x,i)=>'<div class="sv" data-i="'+i+'"><div class="svn">Servicio '+(i+1)+'</div><div class="g">'+
+  '<label>Fecha<input type="date" data-k="f" value="'+esc(x.f||'')+'"></label>'+
+  '<label>Trayecto<input data-k="t" placeholder="Santiago – Padrón" value="'+esc(x.t||'')+'"></label>'+
+  '<label>Importe taxi (€, IVA incluido)<input data-k="i" inputmode="decimal" placeholder="0,00" value="'+esc(x.i||'')+'"></label>'+
+  '<label>Autopista (€, si hubo)<input data-k="p" inputmode="decimal" placeholder="0,00" value="'+esc(x.p||'')+'"></label>'+
+  '</div><button type="button" class="sec del" data-x="'+i+'">Quitar servicio</button></div>').join('')||'<p style="margin:0 0 10px">Todavía no hay servicios. Pulsa "Añadir servicio".</p>'}
+$('sl').addEventListener('input',e=>{const el=e.target,c=el.closest('.sv');if(!c||!el.dataset.k)return;const a=svList();a[+c.dataset.i][el.dataset.k]=el.value;svSave(a)});
+$('sl').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;
+ if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='¿Quitar? Pulsa otra vez';setTimeout(()=>{if(b.isConnected){b.classList.remove('ok');b.textContent='Quitar servicio'}},5000);return}
+ const a=svList();a.splice(+b.dataset.x,1);svSave(a);drawSvc();render();fit()});
+$('sa').onclick=()=>{const a=svList();a.push({f:a.length?a[a.length-1].f:$('fecha').value,t:'',i:'',p:''});svSave(a);drawSvc();render();fit();
+ const ins=$('sl').querySelectorAll('.sv:last-child input');if(ins[1])ins[1].focus()};
+drawSvc();
 $('m5').onclick=()=>setMod('a5');$('m4').onclick=()=>setMod('a4');
 setMod(LS.get('f75_mod','a5'));
 function procFirma(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
