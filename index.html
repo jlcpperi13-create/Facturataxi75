@@ -340,10 +340,10 @@ function render(){
  if(k.tx){
   rows.push(['Servicio taxi'+($('tar').value?' – '+$('tar').value:''),'','','',eur(k.imp)]);
   if(k.sup)rows.push(['Suplementos'+($('supc').value?' por '+$('supc').value:''),'','','',eur(k.sup)]);
-  rows.push(['Base imponible servicio',eur(k.b1),k.p1+' %',eur(k.c1),eur(k.tx)]);
+  rows.push(['Base impoñible servicio',eur(k.b1),k.p1+' %',eur(k.c1),eur(k.tx)]);
  }
  if(k.pe)rows.push(['Autopista'+($('peac').value?' – '+$('peac').value:''),eur(k.b2),k.p2+' %',eur(k.c2),eur(k.pe)]);
- if(!rows.length)rows.push(['Base imponible','','','','']);
+ if(!rows.length)rows.push(['Base impoñible','','','','']);
  $('pTab').innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+
   '<tr class="t"><td>TOTAL TARIFA</td><td>'+eur(r2(k.b1+k.b2))+'</td><td></td><td>'+eur(r2(k.c1+k.c2))+'</td><td>'+eur(k.tot)+' €</td></tr>';
  KEYS().forEach(f=>LS.set('f75_'+f,$(f).value));
@@ -376,7 +376,7 @@ function renderA4(k){
  const pc=p=>p.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
  const line=(l,f,u)=>'<span class="lb">'+l+'</span>'+cols.map(c=>'<span>'+f(c)+'</span>').join('')+'<span>'+u+'</span>';
  $('qBas').style.gridTemplateColumns='62mm repeat('+cols.length+',26mm) 14mm';
- $('qBas').innerHTML=line('BASE IMPONIBLE | <i>TAXABLE BASE</i>:',c=>eur(c[0]),'EUR')+line('IVE | <i>VAT</i>:',c=>pc(c[1]),'')+line('COTA IVE | <i>VAT AMOUNT</i>:',c=>eur(c[2]),'EUR');
+ $('qBas').innerHTML=line('BASE IMPOÑIBLE | <i>TAXABLE BASE</i>:',c=>eur(c[0]),'EUR')+line('IVE | <i>VAT</i>:',c=>pc(c[1]),'')+line('COTA IVE | <i>VAT AMOUNT</i>:',c=>eur(c[2]),'EUR');
  $('qTot').textContent=eur(k.tot);
  const fp=v('fpag')||'Transferencia bancaria';
  $('qPag').innerHTML=esc(fp.toUpperCase())+(v('t10')&&/transf/i.test(fp)?'<br>'+esc(v('t10')):'');
