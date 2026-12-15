@@ -38,6 +38,7 @@ details{background:#fff;border:2px solid var(--line);border-radius:12px;padding:
 summary{font-weight:700;color:var(--blue);font-size:20px;cursor:pointer;min-height:32px}
 .hr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 0;border-bottom:1px solid #dde3ee;font-size:17px}
 .hb{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:4px}.hb .del{color:#b00020;border-color:#b00020;margin-left:auto}.hb .del.ok{background:#b00020;color:#fff}.hb button{font-size:16px;padding:8px 12px;min-height:44px}
+.hr{cursor:pointer}.hr.on{background:#fff4d6;border-radius:8px;padding-left:6px;padding-right:6px}
 .hr b{color:var(--blue)}.hr span:last-child{margin-left:auto;font-weight:700}
 .pv{overflow:hidden;padding:0 16px 30px;max-width:932px;margin:0 auto}
 .pvt{max-width:900px;margin:0 auto 6px;font-weight:700;color:#555;font-size:16px}
@@ -189,7 +190,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 <button class="sec" id="bc">Borrar datos</button>
 <button class="sec" id="bt">Datos del titular</button>
 </div>
-<div class="bar" id="bar" hidden><p id="barT"></p><div class="btns" style="margin:8px 0 0"><button id="bs" hidden>Pasar a la siguiente</button><button class="mbtn" id="bm" hidden>Enviar copia (PDF)</button><button class="mbtn" id="bg" hidden>Guardar PDF</button><button class="sec" id="bu" hidden>Deshacer</button></div></div>
+<div class="bar" id="bar" hidden><p id="barT"></p><div class="btns" style="margin:8px 0 0"><button id="bs" hidden>Pasar a la siguiente</button><button class="mbtn" id="bm" hidden>Enviar copia (PDF)</button><button class="mbtn" id="bg" hidden>Guardar PDF</button><button class="sec" id="bu" hidden>Deshacer</button><button class="sec" id="br" hidden>Volver a la factura nueva</button></div></div>
 <p id="msg"></p>
 <details id="hist"><summary>Facturas emitidas (<span id="hn">0</span>)</summary><div class="btns" style="margin:8px 0"><a class="mbtn" id="bh">Enviar todo el historial por correo</a></div><div id="hl"></div></details>
 
@@ -384,6 +385,8 @@ function renderA4(k){
 F.forEach(f=>{const v=LS.get('f75_'+f,null);if(v!=null)$(f).value=v});
 T.forEach((t,i)=>$(t).value=LS.get('f75_'+t,DEF[i]||''));
 T4.forEach(t=>$(t).value=LS.get('f75_'+t,''));
+{const r=LS.get('f75_reo','');if(r){try{const d=JSON.parse(r);KEYS().forEach(k=>{if(d[k]!=null)$(k).value=d[k]});if(d.mod)LS.set('f75_mod',d.mod)}catch(e){}
+ try{localStorage.removeItem('f75_reo')}catch(e){}}}
 const YEAR=()=>new Date().getFullYear();
 function first(){return 'T '+YEAR()+'/0001'}
 function parts(v){const g=[...v.matchAll(/\d+/g)].map(m=>({i:m.index,s:m[0]}));let y=-1;
@@ -402,7 +405,7 @@ const DATA=['cli','nif','dir','ori','des','imp','tar','supc','sup','pea','peac',
 function clearData(){DATA.forEach(f=>$(f).value='');drawSvc();$('fecha').value=today();$('iva1').value='10';$('iva2').value='21'}
 let hist=[];try{hist=JSON.parse(LS.get('f75_hist','[]'))||[]}catch(e){hist=[]}
 function drawHist(){$('hn').textContent=hist.length;
- $('hl').innerHTML=hist.slice().reverse().map(x=>'<div class="hr"><b>'+esc(x.num)+(x.m==='a4'?' (A4)':'')+'</b><span>'+esc(fdate(x.fecha))+'</span><span>'+esc(x.cli||'—')+'</span><span>'+esc(eur(x.tot))+' €</span>'+'<div class="hb">'+(x.s?'<button class="sec" data-g="'+hist.indexOf(x)+'">Guardar PDF</button><button class="sec" data-e="'+hist.indexOf(x)+'">Enviar PDF</button>':'')+'<button class="sec del" data-d="'+hist.indexOf(x)+'">Borrar</button></div>'+'</div>').join('')||'<p>Todavía no hay facturas impresas.</p>'}
+ $('hl').innerHTML=hist.slice().reverse().map(x=>'<div class="hr'+(reo&&reo.i===hist.indexOf(x)?' on':'')+'" data-i="'+hist.indexOf(x)+'"><b>'+esc(x.num)+(x.m==='a4'?' (A4)':'')+'</b><span>'+esc(fdate(x.fecha))+'</span><span>'+esc(x.cli||'—')+'</span><span>'+esc(eur(x.tot))+' €</span>'+'<div class="hb">'+(x.s?'<button data-o="'+hist.indexOf(x)+'">Abrir</button><button data-p="'+hist.indexOf(x)+'">Imprimir</button><button class="sec" data-g="'+hist.indexOf(x)+'">Guardar PDF</button><button class="sec" data-e="'+hist.indexOf(x)+'">Enviar PDF</button>':'')+'<button class="sec del" data-d="'+hist.indexOf(x)+'">Borrar</button></div>'+'</div>').join('')||'<p>Todavía no hay facturas impresas.</p>'}
 function sCalc(s){const S=s.mod==='a4'?sums(s.svc):null;const p1=num(s.iva1),p2=num(s.iva2),imp=S?S.imp:r2(num(s.imp)),sup=S?0:r2(num(s.sup)),tx=r2(imp+sup),b1=r2(tx/(1+p1/100)),pe=S?S.pea:r2(num(s.pea)),b2=r2(pe/(1+p2/100));
  return{p1,p2,imp,sup,tx,b1,c1:r2(tx-b1),pe,b2,c2:r2(pe-b2),tot:r2(tx+pe)}}
 function txt(s){const k=sCalc(s),L=['FACTURA '+s.num,'Fecha: '+fdate(s.fecha),'Cliente: '+(s.cli||'-')+(s.nif?'  NIF: '+s.nif:''),'Dirección: '+(s.dir||'-')];
@@ -417,8 +420,16 @@ function txt(s){const k=sCalc(s),L=['FACTURA '+s.num,'Fecha: '+fdate(s.fecha),'C
  L.push('TOTAL: '+eur(k.tot)+' €  ('+letras(k.tot)+')');return L.join('\n')}
 function mailto(subj,body){return 'mailto:'+encodeURIComponent($('mail').value.trim())+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)}
 function needMail(e){if(!$('mail').value.trim()){e.preventDefault();$('ft').hidden=false;$('mail').focus();$('msg').textContent='Primero pon el correo donde guardar las copias (en Datos del titular).';return true}return false}
+let reo=null;
+function openHist(i,pr){if(pending)advance();const x=hist[i];if(!x||!x.s)return;
+ if(!reo){const d={mod:isA4()?'a4':'a5'};KEYS().forEach(k=>d[k]=$(k).value);reo={i,d};LS.set('f75_reo',JSON.stringify(d))}else reo.i=i;
+ KEYS().forEach(k=>{if(x.s[k]!=null)$(k).value=x.s[k]});setMod(x.s.mod||'a5');drawSvc();drawHist();window.scrollTo(0,0);$('msg').textContent='';
+ bar('Factura '+x.num+' abierta (ya emitida). Si la cambias e imprimes, se guarda con el mismo número.',false,false,false,true);
+ if(pr)$('bp').click()}
+function closeReo(){if(!reo)return;const d=reo.d;reo=null;KEYS().forEach(k=>{if(d[k]!=null)$(k).value=d[k]});
+ try{localStorage.removeItem('f75_reo')}catch(e){}setMod(d.mod||'a5');drawSvc();drawHist();bar('');$('msg').textContent='De vuelta a la factura nueva ('+$('num').value+').'}
 let pending=null,undo=null,t0=0,wasHidden=false;
-function bar(t,s,u,m){$('bar').hidden=!t;$('barT').textContent=t||'';$('bs').hidden=!s;$('bu').hidden=!u;$('bm').hidden=!m;$('bg').hidden=!m}
+function bar(t,s,u,m,r){$('br').hidden=!r;$('bar').hidden=!t;$('barT').textContent=t||'';$('bs').hidden=!s;$('bu').hidden=!u;$('bm').hidden=!m;$('bg').hidden=!m}
 function advance(){if(!pending)return;const p=pending;pending=null;
  undo=p;hist.push({num:p.num,fecha:p.fecha,cli:p.cli,tot:p.tot,s:p.snap,m:p.snap.mod});LS.set('f75_hist',JSON.stringify(hist));
  clearData();$('num').value=next(p.num);render();drawHist();window.scrollTo(0,0);
@@ -449,6 +460,10 @@ $('bp').onclick=async()=>{mkCopy();
  if(isA4()&&$('svm').textContent){$('msg').textContent=$('svm').textContent;return}
  if(!$('cli').value.trim()&&!calc().tot){$('msg').textContent='La factura está vacía: pon al menos el importe o el cliente.';return}
  $('msg').textContent='';
+ if(reo){const x=hist[reo.i],sn={mod:isA4()?'a4':'a5'};KEYS().forEach(f=>sn[f]=$(f).value);
+  if(x){x.s=sn;x.num=$('num').value.trim();x.fecha=$('fecha').value;x.cli=$('cli').value.trim();x.tot=calc().tot;x.m=sn.mod;LS.set('f75_hist',JSON.stringify(hist));drawHist()}
+  bar('Imprimiendo otra vez la factura '+$('num').value.trim()+'. La numeración no cambia.',false,false,false,true);
+  try{window.print()}catch(e){$('msg').textContent='Este visor no deja imprimir: abre la app en Chrome.'}return}
  const snap={mod:isA4()?'a4':'a5'};KEYS().forEach(f=>snap[f]=$(f).value);
  bar('Preparando la factura…',false,false);let pdf=null;try{pdf=await makePdf()}catch(err){console.log(err)}
  pending={num:$('num').value.trim(),fecha:$('fecha').value,cli:$('cli').value.trim(),tot:calc().tot,snap,pdf};
@@ -458,7 +473,7 @@ $('bp').onclick=async()=>{mkCopy();
 window.addEventListener('afterprint',()=>{if(pending&&Date.now()-t0>1500)advance()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)wasHidden=true;else if(pending&&wasHidden)setTimeout(advance,800)});
 window.addEventListener('focus',()=>{if(pending&&Date.now()-t0>1500)setTimeout(advance,800)});
-$('bs').onclick=advance;
+$('bs').onclick=advance;$('br').onclick=closeReo;
 const pname=p=>'Factura '+p.num.replace(/\//g,'-')+'.pdf';
 function savePdf(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
  $('msg').textContent='Guardado en Descargas: '+name}
@@ -472,9 +487,13 @@ async function pdfOf(s){const keep={},km=isA4()?'a4':'a5';KEYS().forEach(k=>keep
  try{return await makePdf()}finally{KEYS().forEach(k=>$(k).value=keep[k]);setMod(km,true)}}
 $('bm').onclick=()=>{const p=undo;if(p)sharePdf(p.pdf,p.num,p.tot,p.snap)};
 $('bg').onclick=async()=>{const p=undo;if(!p)return;const b=p.pdf||await pdfOf(p.snap);savePdf(b,pname(p))};
-$('hl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+$('hl').onclick=async e=>{const b=e.target.closest('button');
+ if(!b){const r=e.target.closest('.hr');if(r&&r.dataset.i!=null)openHist(+r.dataset.i);return}
+ if(b.dataset.o!=null){openHist(+b.dataset.o);return}
+ if(b.dataset.p!=null){openHist(+b.dataset.p,true);return}
  if(b.dataset.d!=null){const i=+b.dataset.d,x=hist[i];if(!x)return;
   if(!b.classList.contains('ok')){b.classList.add('ok');b.textContent='¿Borrar '+x.num+'? Pulsa otra vez';setTimeout(()=>{if(b.isConnected){b.classList.remove('ok');b.textContent='Borrar'}},5000);return}
+  if(reo){if(reo.i===i)closeReo();else if(i<reo.i)reo.i--}
   hist.splice(i,1);LS.set('f75_hist',JSON.stringify(hist));if(undo&&undo.num===x.num){undo=null;bar('')}drawHist();$('msg').textContent='Factura '+x.num+' borrada del historial.';return}const x=hist[+(b.dataset.g??b.dataset.e)];if(!x||!x.s)return;
  b.disabled=true;const old=b.textContent;b.textContent='Preparando…';
  try{const pdf=await pdfOf(x.s);if(b.dataset.g!=null)savePdf(pdf,pname(x));else await sharePdf(pdf,x.num,x.tot,x.s)}
