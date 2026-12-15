@@ -184,7 +184,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 <p class="tot" id="tot"></p></fieldset>
 
 <div class="btns">
-<div class="pap" id="ppap" role="group" aria-label="Papel"><span>Papel:</span><button type="button" id="pa5">A5</button><button type="button" id="pa4">A4 doble (original + copia)</button></div>
+<div class="pap" id="ppap" role="group" aria-label="Papel"><span>Papel:</span><button type="button" id="pa5">A5</button><button type="button" id="pa4m">A4 (media hoja arriba)</button><button type="button" id="pa4">A4 doble (original + copia)</button></div>
 <button id="bv" class="sec">Vista previa</button>
 <button id="bp">Imprimir</button>
 <button class="sec" id="bc">Borrar datos</button>
@@ -523,9 +523,9 @@ const pv=document.querySelector('.pv');
 function mkCopy(){const o=pv.querySelector('.copy');if(o)o.remove();if(!document.body.classList.contains('a4')||isA4())return;
  const s=$('s5'),c=s.cloneNode(true);c.classList.add('copy');c.removeAttribute('style');
  c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelector('.ej').textContent='COPIA';s.after(c)}
-function setPap(m){document.body.classList.toggle('a4',m==='a4');$('pa5').classList.toggle('on',m!=='a4');$('pa4').classList.toggle('on',m==='a4');
- $('pg').textContent=m==='a4'?'@page{size:A4 portrait;margin:0}':'@page{size:A5 landscape;margin:0}';LS.set('f75_pap',m);mkCopy()}
-$('pa5').onclick=()=>setPap('a5');$('pa4').onclick=()=>setPap('a4');
+function setPap(m){if(!['a5','a4m','a4'].includes(m))m='a5';document.body.classList.toggle('a4',m==='a4');['a5','a4m','a4'].forEach(x=>$('pa'+x.slice(1)).classList.toggle('on',m===x));
+ $('pg').textContent=m==='a5'?'@page{size:A5 landscape;margin:0}':'@page{size:A4 portrait;margin:0}';LS.set('f75_pap',m);mkCopy()}
+$('pa5').onclick=()=>setPap('a5');$('pa4').onclick=()=>setPap('a4');$('pa4m').onclick=()=>setPap('a4m');
 function setMod(m,temp){const a4=m==='a4';document.body.classList.toggle('m4',a4);
  $('m5').classList.toggle('on',!a4);$('m4').classList.toggle('on',a4);if(!temp)LS.set('f75_mod',m);
  if(a4){document.body.classList.remove('a4');$('pg').textContent='@page{size:A4 portrait;margin:0}';mkCopy()}
