@@ -75,6 +75,19 @@ tr.t td{border-top:1.4px solid #16305f;border-bottom:0;font-weight:700;font-size
 .firma{position:absolute;left:64%;bottom:-3.5mm;transform:translateX(-50%);max-height:15mm;max-width:58mm}
 .sig{position:relative;border-bottom:1px solid #16305f;height:12mm}
 .vbar{display:none}
+/* ---- Hoja de ruta ---- */
+body.mr .inv,body:not(.mr) .onlyr{display:none!important}
+body.mr .sheet:not(.sr),body:not(.mr) .sr{display:none!important}
+.sr{color:#000;font:9pt/1.3 "Times New Roman",Times,serif;padding:7mm 11mm 5mm}
+.srh{text-align:center;font-weight:700;font-size:10pt;line-height:1.25}
+.sri{font-size:8.8pt;margin:2mm 0 1mm;text-align:justify}
+.rr{display:flex;align-items:flex-end;gap:1.5mm;margin-top:2.6mm;font-size:8.2pt;white-space:nowrap}
+.rr .v{flex:1;border-bottom:1px dotted #000;min-height:4.4mm;padding:0 1mm;font:9.2pt Arial,Helvetica,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsig{display:flex;justify-content:space-around;margin-top:3mm;font-size:9pt;text-align:center}
+.rsig>div{width:62mm;position:relative}
+.rsig .sp{height:14mm;position:relative}
+.rsig img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-height:12mm;max-width:55mm}
+.sr .rgpd{margin-top:auto;color:#222}
 /* ---- Modelo A4 (empresas) ---- */
 body.m4 .only5,body:not(.m4) .only4,body.m4 #ppap{display:none!important}
 body.m4 .sheet:not(.s4),body:not(.m4) .s4{display:none!important}
@@ -129,15 +142,34 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 
 <div class="editor">
 <h1>Facturas Taxi 75</h1>
-<div class="pap" role="group" aria-label="Modelo" style="margin:0 0 14px"><span>Modelo:</span><button type="button" id="m5">Talonario A5</button><button type="button" id="m4">Factura A4 (empresas)</button></div>
+<div class="pap" role="group" aria-label="Modelo" style="margin:0 0 14px"><span>Modelo:</span><button type="button" id="m5">Talonario A5</button><button type="button" id="m4">Factura A4 (empresas)</button><button type="button" id="mrb">Hoja de ruta</button></div>
 
-<fieldset><legend>Factura</legend>
+<fieldset class="onlyr"><legend>Hoja de ruta (servicio fuera del municipio)</legend>
+<div class="g">
+<label>Solicitante / cliente<input id="rcli" autocomplete="off"></label>
+<label>Viajero<input id="rvia" autocomplete="off"></label>
+<label>Teléfono o correo del solicitante<input id="rtel" autocomplete="off"></label>
+<label>Lugar donde se contrata<input id="rlug" placeholder="Santiago de Compostela"></label>
+<label>Día y hora en que se contrata<input id="rfc" type="datetime-local"></label>
+<label>Concello de la licencia<input id="rcon" placeholder="Santiago de Compostela"></label>
+<label>Lugar de inicio del servicio<input id="rini"></label>
+<label>Día y hora de inicio<input id="rfi" type="datetime-local"></label>
+<label>Lugar de destino<input id="rdes"></label>
+<label>Importe de tarifa (€)<input id="rtar" inputmode="decimal" placeholder="0,00"></label>
+<label>Importe acordado (€)<input id="racu" inputmode="decimal" placeholder="0,00"></label>
+</div>
+<p id="rwarn" style="color:#a00;font-weight:700;margin:8px 0 0"></p>
+<small style="display:block;font-size:15px;margin-top:8px">La licencia, la matrícula y el titular salen de "Datos del titular".</small>
+<div class="btns" style="margin:12px 0 0"><button type="button" id="rp">Imprimir hoja de ruta</button><button type="button" class="sec" id="rgp">Guardar PDF</button><button type="button" class="sec" id="rep">Enviar PDF</button><button type="button" class="sec" id="rb">Borrar datos</button></div>
+</fieldset>
+
+<fieldset class="inv"><legend>Factura</legend>
 <div class="g">
 <label>Nº factura<input id="num" inputmode="text" autocomplete="off" placeholder="T 2026/0001"><small style="display:block;font-weight:400;font-size:14px;margin-top:4px">Pon tu número con el formato que quieras; la app sigue sola.</small></label>
 <label>Fecha<input id="fecha" type="date"></label>
 </div></fieldset>
 
-<fieldset><legend>Cliente y trayecto</legend>
+<fieldset class="inv"><legend>Cliente y trayecto</legend>
 <div class="g">
 <label>Recibí de D./Dña.<input id="cli" autocomplete="off"></label>
 <label>N.I.F.<input id="nif" autocomplete="off"></label>
@@ -164,7 +196,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 <p id="svm" style="color:#a00;font-weight:700;margin:8px 0 0"></p>
 </fieldset>
 
-<fieldset><legend>Servicio de taxi</legend>
+<fieldset class="inv"><legend>Servicio de taxi</legend>
 <div class="g">
 <label class="only5">Importe taxímetro (€, IVA incluido)<input id="imp" inputmode="decimal" placeholder="0,00"></label>
 <label class="only5">Tarifa (texto)<input id="tar" placeholder="Tarifa 1 / Tarifa fija"></label>
@@ -174,7 +206,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 </div>
 <div class="calc" id="c1"></div></fieldset>
 
-<fieldset><legend>Autopista (peaje)</legend>
+<fieldset class="inv"><legend>Autopista (peaje)</legend>
 <div class="g">
 <label class="only5">Importe peaje (€, IVA incluido)<input id="pea" inputmode="decimal" placeholder="0,00"></label>
 <label class="only5">Tramo (texto)<input id="peac" placeholder="AP-9 Santiago–A Coruña"></label>
@@ -186,13 +218,13 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 <div class="btns">
 <div class="pap" id="ppap" role="group" aria-label="Papel"><span>Papel:</span><button type="button" id="pa5">A5</button><button type="button" id="pa4m">A4 (media hoja arriba)</button><button type="button" id="pa4">A4 doble (original + copia)</button></div>
 <button id="bv" class="sec">Vista previa</button>
-<button id="bp">Imprimir</button>
-<button class="sec" id="bc">Borrar datos</button>
+<button id="bp" class="inv">Imprimir</button>
+<button class="sec inv" id="bc">Borrar datos</button>
 <button class="sec" id="bt">Datos del titular</button>
 </div>
-<div class="bar" id="bar" hidden><p id="barT"></p><div class="btns" style="margin:8px 0 0"><button id="bs" hidden>Pasar a la siguiente</button><button class="mbtn" id="bm" hidden>Enviar copia (PDF)</button><button class="mbtn" id="bg" hidden>Guardar PDF</button><button class="sec" id="bu" hidden>Deshacer</button><button class="sec" id="br" hidden>Volver a la factura nueva</button></div></div>
+<div class="bar inv" id="bar" hidden><p id="barT"></p><div class="btns" style="margin:8px 0 0"><button id="bs" hidden>Pasar a la siguiente</button><button class="mbtn" id="bm" hidden>Enviar copia (PDF)</button><button class="mbtn" id="bg" hidden>Guardar PDF</button><button class="sec" id="bu" hidden>Deshacer</button><button class="sec" id="br" hidden>Volver a la factura nueva</button></div></div>
 <p id="msg"></p>
-<details id="hist"><summary>Facturas emitidas (<span id="hn">0</span>)</summary><div class="btns" style="margin:8px 0"><a class="mbtn" id="bh">Enviar todo el historial por correo</a></div><div id="hl"></div></details>
+<details id="hist" class="inv"><summary>Facturas emitidas (<span id="hn">0</span>)</summary><div class="btns" style="margin:8px 0"><a class="mbtn" id="bh">Enviar todo el historial por correo</a></div><div id="hl"></div></details>
 
 <fieldset id="ft" hidden><legend>Datos del titular (se guardan en este móvil)</legend>
 <label>Nombre<input id="t1" placeholder="Nombre y apellidos del titular"></label>
@@ -247,6 +279,21 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
   </div>
  </div>
  <p class="rgpd" id="pRg"></p>
+</div>
+<div class="sheet sr" id="sr">
+ <div class="srh">XUNTA DE GALICIA<br>CONSELLERÍA DE INFRAESTRUTURAS E MOBILIDADE<br>DIRECCIÓN XERAL DE MOBILIDADE</div>
+ <p class="sri">Modelo de contrato a que fai referencia o artigo 33, apartado 2, da Lei 4/2013, do 30 de maio, e do artigo 43, apartado 2, do Decreto 103/2018 do 13 de setembro, polo que se aproba o Regulamento da citada Lei.</p>
+ <div class="rr">NOME DO SOLICITANTE / CLIENTE<span class="v" id="xCli"></span></div>
+ <div class="rr">NOME DO VIAXEIRO<span class="v" id="xVia"></span></div>
+ <div class="rr">NÚMERO DE TELÉFONO OU CORREO ELECTRÓNICO DO SOLICITANTE<span class="v" id="xTel"></span></div>
+ <div class="rr">LUGAR, DÍA E HORA DA CELEBRACIÓN DO CONTRATO OU SOLICITUDE DO SERVIZO<span class="v" id="xCel"></span></div>
+ <div class="rr">NÚMERO DE LICENZA DE TAXI<span class="v" style="flex:.25" id="xLic"></span>CONCELLO<span class="v" id="xCon"></span>MATRÍCULA DO VEHÍCULO TAXI<span class="v" style="flex:.5" id="xMat"></span></div>
+ <div class="rr">NOME DO TITULAR DA AUTORIZACIÓN DE TRANSPORTE<span class="v" id="xTit"></span></div>
+ <div class="rr">LUGAR, DÍA E HORA DO INICIO DO SERVIZO<span class="v" id="xIni"></span></div>
+ <div class="rr">LUGAR DE DESTINO DO SERVIZO<span class="v" id="xDes"></span></div>
+ <div class="rr">SERVIZO CONCERTADO: IMPORTE DE TARIFA<span class="v" style="text-align:right" id="xTar"></span>€;&nbsp; IMPORTE ACORDADO<span class="v" style="text-align:right" id="xAcu"></span>€</div>
+ <div class="rsig"><div><div class="sp"></div>Sinatura do solicitante</div><div><div class="sp"><img id="xFirma" alt="" hidden></div>Sinatura do taxista</div></div>
+ <p class="rgpd" id="xRg"></p>
 </div>
 <div class="sheet s4" id="s4">
  <div class="a4h">
@@ -303,7 +350,12 @@ const T=['t1','t2','t3','t4','t5','mail'];
 const T4=['t6','t7','t8','t9','t10'];
 const KEYS=()=>[...F,...T,...T4];
 const isA4=()=>document.body.classList.contains('m4');
-const act=()=>isA4()?$('s4'):$('s5');
+const isR=()=>document.body.classList.contains('mr');
+const act=()=>isA4()?$('s4'):isR()?$('sr'):$('s5');
+const RK=['rcli','rvia','rtel','rlug','rfc','rcon','rini','rfi','rdes','rtar','racu'];
+const nowL=()=>{const d=new Date();return today()+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const dh=s=>{if(!s)return'';const[d,t]=s.split('T');return dmy(d)+(t?' '+t.slice(0,5):'')};
+const jn=(...a)=>a.filter(Boolean).join(', ');
 const GAL=['Xaneiro','Febreiro','Marzo','Abril','Maio','Xuño','Xullo','Agosto','Setembro','Outubro','Novembro','Decembro'];
 const ENG=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const bil=s=>{const i=s.indexOf('|');return i<0?esc(s):esc(s.slice(0,i+1))+' <i>'+esc(s.slice(i+1).trim())+'</i>'};
@@ -332,11 +384,11 @@ function render(){
  $('pOri').textContent=$('ori').value;$('pDes').textContent=$('des').value;
  $('pLet').textContent=k.tot?letras(k.tot):'';
  $('pFec').textContent=fdate($('fecha').value);
- const resp=$('t1').value.trim()||'el titular',nifm=T.slice(1,5).map(t=>$(t).value).join(' ').match(/(?:N\.?I\.?F|D\.?N\.?I)\.?:?\s*([0-9A-Z]{8,9})/i);
+ const resp=$('t1').value.trim()||'el titular',nifm=T.slice(1,5).map(t=>$(t).value).join(' ').match(/(?:N\.?I\.?F|D\.?N\.?I)\.?:?\s*([0-9A-Z]{7,8}-?[0-9A-Z])/i);
  const rg=$('pRg').textContent='Le informamos de que '+resp+(nifm?', con NIF '+nifm[1].toUpperCase():'')+', será el responsable del tratamiento de los datos que usted nos facilita voluntariamente por cualquiera de nuestros medios de recogida de información, con la finalidad de facturar los servicios prestados. La base legítima para el tratamiento es el cumplimiento de las obligaciones legales. Sus datos no se cederán a terceros, salvo por las obligaciones legales aplicables o con su consentimiento expreso, y serán almacenados durante el plazo máximo exigido por la normativa fiscal. Para ejercer sus derechos como interesado, o para obtener más información, diríjase por escrito a la dirección postal o al correo electrónico del responsable del tratamiento indicados en este documento. Usted también podrá presentar las reclamaciones pertinentes ante la Agencia Española de Protección de Datos.';
  $('qRg').textContent=rg;
  $('qRgE').textContent='We would like to inform you that '+resp+(nifm?', with NIF (Tax Identification Number) '+nifm[1].toUpperCase():'')+', will be responsible for processing the data you voluntarily provide us through any of our information collection means, for the purpose of invoicing the services provided. The legitimate basis for the processing is compliance with legal obligations. Your data will not be transferred to third parties, except for applicable legal obligations or with your express consent, and will be stored for the maximum period required by tax regulations. To exercise your rights as an interested party, or to obtain more information, please write to the postal address or email of the data controller indicated in this document. You may also lodge the relevant complaints with the Spanish Data Protection Agency.';
- renderA4(k);
+ renderA4(k);renderR(rg);
  const rows=[];
  if(k.tx){
   rows.push(['Servicio taxi'+($('tar').value?' – '+$('tar').value:''),'','','',eur(k.imp)]);
@@ -347,8 +399,17 @@ function render(){
  if(!rows.length)rows.push(['Base impoñible','','','','']);
  $('pTab').innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+
   '<tr class="t"><td>TOTAL TARIFA</td><td>'+eur(r2(k.b1+k.b2))+'</td><td></td><td>'+eur(r2(k.c1+k.c2))+'</td><td>'+eur(k.tot)+' €</td></tr>';
- KEYS().forEach(f=>LS.set('f75_'+f,$(f).value));
+ KEYS().forEach(f=>LS.set('f75_'+f,$(f).value));RK.forEach(f=>LS.set('f75_'+f,$(f).value));
 }
+function renderR(rg){const v=id=>$(id).value.trim();
+ $('xCli').textContent=v('rcli');$('xVia').textContent=v('rvia');$('xTel').textContent=v('rtel');
+ $('xCel').textContent=jn(v('rlug'),dh(v('rfc')));
+ $('xLic').textContent=v('t7').replace(/^#/,'');$('xCon').textContent=v('rcon')||'Santiago de Compostela';$('xMat').textContent=v('t8');$('xTit').textContent=v('t1');
+ $('xIni').textContent=jn(v('rini'),dh(v('rfi')));$('xDes').textContent=v('rdes');
+ $('xTar').textContent=v('rtar')?eur(num(v('rtar'))):'';$('xAcu').textContent=v('racu')?eur(num(v('racu'))):'';
+ const a=v('rfc'),b=v('rfi'),hh=a&&b?(new Date(b)-new Date(a))/36e5:null;
+ $('rwarn').textContent=hh==null?'':hh<0?'Ojo: el inicio del servicio es anterior al contrato.':hh<24?'Ojo: entre el contrato y el inicio del servicio hay menos de 24 horas.':'';
+ $('xRg').textContent=rg.replace('con la finalidad de facturar los servicios prestados','con la finalidad de formalizar el contrato del servicio de taxi exigido por la normativa de transporte')}
 function renderA4(k){
  const v=id=>$(id).value.trim();
  $('qMar').textContent=v('t6');
@@ -521,16 +582,25 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 $('bt').onclick=()=>{$('ft').hidden=!$('ft').hidden};
 const pv=document.querySelector('.pv');
 function mkCopy(){const o=pv.querySelector('.copy');if(o)o.remove();if(!document.body.classList.contains('a4')||isA4())return;
- const s=$('s5'),c=s.cloneNode(true);c.classList.add('copy');c.removeAttribute('style');
- c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelector('.ej').textContent='COPIA';s.after(c)}
+ const s=act(),c=s.cloneNode(true);c.classList.add('copy');c.removeAttribute('style');
+ c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));const ej=c.querySelector('.ej');if(ej)ej.textContent='COPIA';s.after(c)}
 function setPap(m){if(!['a5','a4m','a4'].includes(m))m='a5';document.body.classList.toggle('a4',m==='a4');['a5','a4m','a4'].forEach(x=>$('pa'+x.slice(1)).classList.toggle('on',m===x));
  $('pg').textContent=m==='a5'?'@page{size:A5 landscape;margin:0}':'@page{size:A4 portrait;margin:0}';LS.set('f75_pap',m);mkCopy()}
 $('pa5').onclick=()=>setPap('a5');$('pa4').onclick=()=>setPap('a4');$('pa4m').onclick=()=>setPap('a4m');
-function setMod(m,temp){const a4=m==='a4';document.body.classList.toggle('m4',a4);
- $('m5').classList.toggle('on',!a4);$('m4').classList.toggle('on',a4);if(!temp)LS.set('f75_mod',m);
+function setMod(m,temp){const a4=m==='a4',rt=m==='ruta';document.body.classList.toggle('m4',a4);document.body.classList.toggle('mr',rt);
+ $('m5').classList.toggle('on',!a4&&!rt);$('m4').classList.toggle('on',a4);$('mrb').classList.toggle('on',rt);if(!temp)LS.set('f75_mod',m);
  if(a4){document.body.classList.remove('a4');$('pg').textContent='@page{size:A4 portrait;margin:0}';mkCopy()}
  else setPap(LS.get('f75_pap','a5'));
- $('pvt').textContent=a4?'Vista previa (A4 vertical)':'Vista previa (A5 apaisado)';render();fit()}
+ $('pvt').textContent=a4?'Vista previa (A4 vertical)':rt?'Vista previa: hoja de ruta (A5 apaisado)':'Vista previa (A5 apaisado)';render();fit()}
+RK.forEach(f=>{const x=LS.get('f75_'+f,null);if(x!=null)$(f).value=x});
+$('mrb').onclick=()=>setMod('ruta');
+function rName(){return 'Hoja de ruta '+($('rfi').value||$('rfc').value||today()).replace('T',' ').replace(':','h')+'.pdf'}
+function rCheck(){if(!$('t7').value.trim()||!$('t8').value.trim()){$('ft').hidden=false;$('msg').textContent='Pon la licencia y la matrícula en "Datos del titular" (abajo).';return false}$('msg').textContent='';return true}
+$('rp').onclick=()=>{if(!rCheck())return;mkCopy();try{window.print()}catch(e){$('msg').textContent='Este visor no deja imprimir: abre la app en Chrome.'}};
+$('rgp').onclick=async()=>{if(!rCheck())return;try{savePdf(await makePdf(),rName())}catch(e){$('msg').textContent='No se pudo crear el PDF.'}};
+$('rep').onclick=async()=>{if(!rCheck())return;try{const b=await makePdf(),f=new File([b],rName(),{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Hoja de ruta'})}catch(err){}}else savePdf(b,rName())}catch(e){$('msg').textContent='No se pudo crear el PDF.'}};
+$('rb').onclick=()=>{RK.forEach(f=>{if(f!=='rcon'&&f!=='rlug')$(f).value=''});render();fit();mkCopy();$('msg').textContent='Hoja de ruta en blanco.'};
 function svList(){return sums($('svc').value).a}
 function svSave(a){$('svc').value=JSON.stringify(a)}
 function drawSvc(){const a=svList();
@@ -562,7 +632,7 @@ function procFirma(file){return new Promise((res,rej)=>{const u=URL.createObject
   const m=8;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w-1,x1+m);y1=Math.min(h-1,y1+m);
   const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
   res(o.toDataURL('image/png'))};im.src=u})}
-function showFirma(){const f=LS.get('f75_firma','');$('pFirma').hidden=!f;$('fprev').hidden=!f;$('fq').hidden=!f;
+function showFirma(){const f=LS.get('f75_firma','');$('pFirma').hidden=!f;$('xFirma').hidden=!f;if(f){if($('xFirma').getAttribute('src')!==f)$('xFirma').src=f}else $('xFirma').removeAttribute('src');$('fprev').hidden=!f;$('fq').hidden=!f;
  if(f){if($('pFirma').getAttribute('src')!==f)$('pFirma').src=f;$('fprev').src=f}else{$('pFirma').removeAttribute('src')}}
 $('ff').onchange=async()=>{const f=$('ff').files[0];$('ff').value='';if(!f)return;$('fmsg').textContent='Procesando la firma…';
  try{const u=await procFirma(f);try{localStorage.setItem('f75_firma',u)}catch(e){$('fmsg').textContent='No hay espacio para guardar la firma.';return}
