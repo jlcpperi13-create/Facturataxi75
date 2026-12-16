@@ -88,6 +88,13 @@ body.mr .sheet:not(.sr),body:not(.mr) .sr{display:none!important}
 .rsig .sp{height:14mm;position:relative}
 .rsig img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-height:12mm;max-width:55mm}
 .sr .rgpd{margin-top:auto;color:#222}
+#sgo{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column}
+#sgo[hidden]{display:none}
+#sgo .st{padding:10px 14px;font-size:20px;font-weight:700;color:var(--blue)}
+#sgc{flex:1;touch-action:none;background:#fff;border-top:2px solid var(--line);border-bottom:2px solid var(--line);
+ background-image:linear-gradient(transparent calc(75% - 1px),#8da0bd calc(75% - 1px),#8da0bd 75%,transparent 75%)}
+#sgo .btns{padding:10px 14px;margin:0}
+.rsig .ts{font:6.5pt Arial,sans-serif;color:#333;margin-top:.5mm}
 /* ---- Modelo A4 (empresas) ---- */
 body.m4 .only5,body:not(.m4) .only4,body.m4 #ppap{display:none!important}
 body.m4 .sheet:not(.s4),body:not(.m4) .s4{display:none!important}
@@ -160,6 +167,9 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 </div>
 <p id="rwarn" style="color:#a00;font-weight:700;margin:8px 0 0"></p>
 <small style="display:block;font-size:15px;margin-top:8px">La licencia, la matrícula y el titular salen de "Datos del titular".</small>
+<div style="margin-top:14px"><b style="font-size:18px">Firma del cliente</b>
+<div class="btns" style="margin:8px 0"><button type="button" id="rsb">Firmar en pantalla</button><button type="button" class="sec" id="rsq" hidden>Quitar firma</button></div>
+<img id="rsprev" alt="Firma del cliente" hidden style="max-width:280px;width:100%;background:#fff;border:2px dashed #8da0bd;border-radius:8px;padding:6px"></div>
 <div class="btns" style="margin:12px 0 0"><button type="button" id="rp">Imprimir hoja de ruta</button><button type="button" class="sec" id="rgp">Guardar PDF</button><button type="button" class="sec" id="rep">Enviar PDF</button><button type="button" class="sec" id="rb">Borrar datos</button></div>
 </fieldset>
 
@@ -292,7 +302,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
  <div class="rr">LUGAR, DÍA E HORA DO INICIO DO SERVIZO<span class="v" id="xIni"></span></div>
  <div class="rr">LUGAR DE DESTINO DO SERVIZO<span class="v" id="xDes"></span></div>
  <div class="rr">SERVIZO CONCERTADO: IMPORTE DE TARIFA<span class="v" style="text-align:right" id="xTar"></span>€;&nbsp; IMPORTE ACORDADO<span class="v" style="text-align:right" id="xAcu"></span>€</div>
- <div class="rsig"><div><div class="sp"></div>Sinatura do solicitante</div><div><div class="sp"><img id="xFirma" alt="" hidden></div>Sinatura do taxista</div></div>
+ <div class="rsig"><div><div class="sp"><img id="xSig" alt="" hidden></div>Sinatura do solicitante<div class="ts" id="xSigT"></div></div><div><div class="sp"><img id="xFirma" alt="" hidden></div>Sinatura do taxista</div></div>
  <p class="rgpd" id="xRg"></p>
 </div>
 <div class="sheet s4" id="s4">
@@ -321,6 +331,8 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 </div>
 </div>
 
+<div id="sgo" hidden><div class="st">Firme aquí con el dedo, por favor</div><canvas id="sgc"></canvas>
+<div class="btns"><button type="button" id="sgok">Guardar firma</button><button type="button" class="sec" id="sgcl">Borrar y repetir</button><button type="button" class="sec" id="sgx">Cancelar</button></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -600,7 +612,34 @@ $('rp').onclick=()=>{if(!rCheck())return;mkCopy();try{window.print()}catch(e){$(
 $('rgp').onclick=async()=>{if(!rCheck())return;try{savePdf(await makePdf(),rName())}catch(e){$('msg').textContent='No se pudo crear el PDF.'}};
 $('rep').onclick=async()=>{if(!rCheck())return;try{const b=await makePdf(),f=new File([b],rName(),{type:'application/pdf'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Hoja de ruta'})}catch(err){}}else savePdf(b,rName())}catch(e){$('msg').textContent='No se pudo crear el PDF.'}};
-$('rb').onclick=()=>{RK.forEach(f=>{if(f!=='rcon'&&f!=='rlug')$(f).value=''});render();fit();mkCopy();$('msg').textContent='Hoja de ruta en blanco.'};
+function showSig(){const f=LS.get('f75_rsig',''),t=LS.get('f75_rsigt','');
+ $('xSig').hidden=!f;$('rsprev').hidden=!f;$('rsq').hidden=!f;$('rsb').textContent=f?'Repetir firma':'Firmar en pantalla';
+ if(f){$('xSig').src=f;$('rsprev').src=f}else{$('xSig').removeAttribute('src');$('rsprev').removeAttribute('src')}
+ $('xSigT').textContent=f&&t?'Firmado en pantalla: '+t:'';mkCopy()}
+function clearSig(){try{localStorage.removeItem('f75_rsig');localStorage.removeItem('f75_rsigt')}catch(e){}showSig()}
+{const cv=$('sgc'),cx=cv.getContext('2d');let drawing=false,used=false,last=null;
+ function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  cx.setTransform(d,0,0,d,0,0);cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#0a1a40';cx.lineWidth=3.2;used=false}
+ const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=true;last=pt(e);cx.beginPath();cx.arc(last.x,last.y,1.6,0,7);cx.fillStyle='#0a1a40';cx.fill();used=true});
+ cv.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=pt(e);cx.beginPath();cx.moveTo(last.x,last.y);cx.lineTo(p.x,p.y);cx.stroke();last=p;used=true});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{drawing=false}));
+ function crop(){const w=cv.width,h=cv.height,d=cx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return'';const m=8,sx=Math.max(0,x0-m),sy=Math.max(0,y0-m),sw=Math.min(w,x1+m)-sx,sh=Math.min(h,y1+m)-sy;
+  const k=Math.min(1,600/sw),o=document.createElement('canvas');o.width=Math.round(sw*k);o.height=Math.round(sh*k);
+  o.getContext('2d').drawImage(cv,sx,sy,sw,sh,0,0,o.width,o.height);return o.toDataURL('image/png')}
+ const close=()=>{$('sgo').hidden=true;document.body.style.overflow=''};
+ $('rsb').onclick=()=>{$('sgo').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(size)};
+ $('sgcl').onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);used=false};
+ $('sgx').onclick=close;
+ $('sgok').onclick=()=>{const u=used?crop():'';if(!u){$('sgo').querySelector('.st').textContent='No hay firma. Firme con el dedo, por favor';return}
+  const d=new Date(),t=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  LS.set('f75_rsig',u);LS.set('f75_rsigt',t);close();$('sgo').querySelector('.st').textContent='Firme aquí con el dedo, por favor';showSig()};
+ window.addEventListener('resize',()=>{if(!$('sgo').hidden)size()});}
+$('rsq').onclick=clearSig;
+showSig();
+$('rb').onclick=()=>{clearSig();RK.forEach(f=>{if(f!=='rcon'&&f!=='rlug')$(f).value=''});render();fit();mkCopy();$('msg').textContent='Hoja de ruta en blanco.'};
 function svList(){return sums($('svc').value).a}
 function svSave(a){$('svc').value=JSON.stringify(a)}
 function drawSvc(){const a=svList();
