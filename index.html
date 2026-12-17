@@ -253,6 +253,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
 <div class="btns" style="margin:8px 0"><label class="fbtn">Subir foto de la firma<input type="file" id="ff" accept="image/*" hidden></label><button type="button" class="sec" id="fq" hidden>Quitar firma</button></div>
 <p id="fmsg" style="margin:4px 0;font-size:16px"></p><img id="fprev" alt="Tu firma" hidden style="max-width:280px;width:100%;background:#fff;border:2px dashed #8da0bd;border-radius:8px;padding:6px"></div>
 </fieldset>
+<p style="text-align:center;color:#555;font-size:16px;margin:6px 0">Versión 19</p>
 </div>
 
 <div class="vbar"><button id="vx" class="sec">Cerrar</button><span id="vt"></span><button id="vp">Imprimir</button></div>
@@ -529,7 +530,7 @@ async function makePdf(){const s=act(),c=s.cloneNode(true);
  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
  const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);
  const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return pdfJpeg(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height,isA4())}
-$('bp').onclick=async()=>{mkCopy();
+$('bp').onclick=async()=>{if(isR()){$('rp').click();return}mkCopy();
  if(isA4()&&$('svm').textContent){$('msg').textContent=$('svm').textContent;return}
  if(!$('cli').value.trim()&&!calc().tot){$('msg').textContent='La factura está vacía: pon al menos el importe o el cliente.';return}
  $('msg').textContent='';
@@ -612,7 +613,7 @@ function setMod(m,temp){const a4=m==='a4',rt=m==='ruta';document.body.classList.
  else setPap(LS.get('f75_pap','a5'));
  $('pvt').textContent=a4?'Vista previa (A4 vertical)':rt?'Vista previa: hoja de ruta (A5 apaisado)':'Vista previa (A5 apaisado)';render();fit();mkCopy()}
 RK.forEach(f=>{const x=LS.get('f75_'+f,null);if(x!=null)$(f).value=x});
-$('mrb').onclick=()=>setMod('ruta');
+$('mrb').onclick=()=>{$('msg').textContent='';setMod('ruta')};
 function rName(){return 'Hoja de ruta '+($('rfi').value||$('rfc').value||today()).replace('T',' ').replace(':','h')+'.pdf'}
 function rCheck(){if(!$('t7').value.trim()||!$('t8').value.trim()){$('ft').hidden=false;$('msg').textContent='Pon la licencia y la matrícula en "Datos del titular" (abajo).';return false}$('msg').textContent='';return true}
 $('rp').onclick=()=>{if(!rCheck())return;mkCopy();try{window.print()}catch(e){$('msg').textContent='Este visor no deja imprimir: abre la app en Chrome.'}};
@@ -663,7 +664,7 @@ $('sl').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)retu
 $('sa').onclick=()=>{const a=svList();a.push({f:a.length?a[a.length-1].f:$('fecha').value,t:'',i:'',p:''});svSave(a);drawSvc();render();fit();
  const ins=$('sl').querySelectorAll('.sv:last-child input');if(ins[1])ins[1].focus()};
 drawSvc();
-$('m5').onclick=()=>setMod('a5');$('m4').onclick=()=>setMod('a4');
+$('m5').onclick=()=>{$('msg').textContent='';setMod('a5')};$('m4').onclick=()=>{$('msg').textContent='';setMod('a4')};
 setMod(LS.get('f75_mod','a5'));
 function procFirma(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
  im.onerror=()=>rej('img');im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k);
