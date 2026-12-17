@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#eef2f6;--ink:#10233a;--blue:#1d3f8f;--red:#d0141c;--line:#b9c6da}
+:root{--k:1;--bg:#eef2f6;--ink:#10233a;--blue:#1d3f8f;--red:#d0141c;--line:#b9c6da}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Arial,Helvetica,sans-serif}
@@ -44,46 +44,46 @@ summary{font-weight:700;color:var(--blue);font-size:20px;cursor:pointer;min-heig
 .pvt{max-width:900px;margin:0 auto 6px;font-weight:700;color:#555;font-size:16px}
 
 /* ---- Hoja A5 apaisada ---- */
-.sheet{width:210mm;min-height:148mm;margin:0;flex:none;background:#fff;color:#16305f;padding:8mm 10mm;transform-origin:top left;font:9.5pt/1.25 Arial,Helvetica,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.2);position:relative;display:flex;flex-direction:column}
+.sheet{width:210mm;min-height:148mm;margin:0;flex:none;background:#fff;color:#16305f;padding:8mm 10mm;transform-origin:top left;font:calc(9.5pt*var(--k))/1.25 Arial,Helvetica,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.2);position:relative;display:flex;flex-direction:column}
 .wm{position:absolute;left:calc(50% - 12mm);top:33%;transform:translate(-50%,-50%);width:150mm;opacity:.26;pointer-events:none;z-index:0}
 .sheet>*:not(.wm){position:relative;z-index:1}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm}
-.ft{font-size:20pt;font-weight:700;letter-spacing:.5px}
-.nro{font-size:11pt;margin-top:2mm;white-space:nowrap}.nro span{color:var(--red);font-size:20pt;font-weight:400;margin-left:3mm;font-family:"Courier New",monospace}
-.tit{border:1.2px solid var(--blue);padding:2.5mm 4mm;text-align:center;color:#111;font-size:9.5pt;line-height:1.3;width:84mm;flex:none}
-.tit b{font-size:10.5pt}
+.ft{font-size:calc(20pt*var(--k));font-weight:700;letter-spacing:.5px}
+.nro{font-size:calc(11pt*var(--k));margin-top:2mm;white-space:nowrap}.nro span{color:var(--red);font-size:calc(20pt*var(--k));font-weight:400;margin-left:3mm;font-family:"Courier New",monospace}
+.tit{border:1.2px solid var(--blue);padding:2.5mm 4mm;text-align:center;color:#111;font-size:calc(9.5pt*var(--k));line-height:1.3;width:84mm;flex:none}
+.tit b{font-size:calc(10.5pt*var(--k))}
 .row{display:flex;align-items:flex-end;gap:2mm;margin-top:2.6mm}
 .row .l{font-weight:700;white-space:nowrap}
-.row .l small{display:block;font-weight:400;font-style:italic;font-size:7pt}
-.row .v{flex:1;border-bottom:1px solid #16305f;min-height:5mm;color:#000;font-size:10pt;padding:0 1mm}
+.row .l small{display:block;font-weight:400;font-style:italic;font-size:calc(7pt*var(--k))}
+.row .v{flex:1;border-bottom:1px solid #16305f;min-height:5mm;color:#000;font-size:calc(10pt*var(--k));padding:0 1mm}
 .det{display:flex;gap:5mm;margin-top:3mm;flex:1}
-table{border-collapse:collapse;width:118mm;font-size:8.6pt;align-self:flex-start}
-th{text-align:right;border-bottom:1.2px solid #16305f;padding:1mm 1.2mm;font-size:8pt}
+table{border-collapse:collapse;width:118mm;font-size:calc(8.6pt*var(--k));align-self:flex-start}
+th{text-align:right;border-bottom:1.2px solid #16305f;padding:1mm 1.2mm;font-size:calc(8pt*var(--k))}
 th:first-child{text-align:left}
 td{border-bottom:.6px solid #9aa9c4;padding:1.1mm 1.2mm;text-align:right;color:#000}
 td:first-child{text-align:left;color:#16305f;font-weight:700}
-tr.t td{border-top:1.4px solid #16305f;border-bottom:0;font-weight:700;font-size:10pt}
+tr.t td{border-top:1.4px solid #16305f;border-bottom:0;font-weight:700;font-size:calc(10pt*var(--k))}
 .side{flex:1;display:flex;flex-direction:column;justify-content:space-between}
-.side .c{text-align:center;font-size:8.5pt;margin-top:3mm}
-.side .c i{display:block;font-size:7.5pt}
+.side .c{text-align:center;font-size:calc(8.5pt*var(--k));margin-top:3mm}
+.side .c i{display:block;font-size:calc(7.5pt*var(--k))}
 .pap{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;font-weight:700}
 .pap button{background:#fff;color:var(--blue);border:2px solid var(--blue)}
 .pap button.on{background:var(--blue);color:#fff}
-.ej{display:none;margin-top:1.5mm;font-size:8pt;font-weight:700;letter-spacing:1px;border:1px solid #16305f;padding:.3mm 2mm;width:max-content}
+.ej{display:none;margin-top:1.5mm;font-size:calc(8pt*var(--k));font-weight:700;letter-spacing:1px;border:1px solid #16305f;padding:.3mm 2mm;width:max-content}
 .copy{display:none}
-.rgpd{margin:2mm 0 0;font-size:5.6pt;line-height:1.25;color:#33445e;text-align:justify}
+.rgpd{margin:2mm 0 0;font-size:calc(5.6pt*var(--k));line-height:1.25;color:#33445e;text-align:justify}
 .firma{position:absolute;left:64%;bottom:-3.5mm;transform:translateX(-50%);max-height:15mm;max-width:58mm}
 .sig{position:relative;border-bottom:1px solid #16305f;height:12mm}
 .vbar{display:none}
 /* ---- Hoja de ruta ---- */
 body.mr .inv,body:not(.mr) .onlyr{display:none!important}
 body.mr .sheet:not(.sr),body:not(.mr) .sr{display:none!important}
-.sr{color:#000;font:9pt/1.3 "Times New Roman",Times,serif;padding:7mm 11mm 5mm}
-.srh{text-align:center;font-weight:700;font-size:10pt;line-height:1.25}
-.sri{font-size:8.8pt;margin:2mm 0 1mm;text-align:justify}
-.rr{display:flex;align-items:flex-end;gap:1.5mm;margin-top:2.6mm;font-size:8.2pt;white-space:nowrap}
-.rr .v{flex:1;border-bottom:1px dotted #000;min-height:4.4mm;padding:0 1mm;font:9.2pt Arial,Helvetica,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rsig{display:flex;justify-content:space-around;margin-top:3mm;font-size:9pt;text-align:center}
+.sr{color:#000;font:calc(9pt*var(--k))/1.3 "Times New Roman",Times,serif;padding:7mm 11mm 5mm}
+.srh{text-align:center;font-weight:700;font-size:calc(10pt*var(--k));line-height:1.25}
+.sri{font-size:calc(8.8pt*var(--k));margin:2mm 0 1mm;text-align:justify}
+.rr{display:flex;align-items:flex-end;gap:1.5mm;margin-top:2.6mm;font-size:calc(8.2pt*var(--k));white-space:nowrap}
+.rr .v{flex:1;border-bottom:1px dotted #000;min-height:4.4mm;padding:0 1mm;font:calc(9.2pt*var(--k)) Arial,Helvetica,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsig{display:flex;justify-content:space-around;margin-top:3mm;font-size:calc(9pt*var(--k));text-align:center}
 .rsig>div{width:62mm;position:relative}
 .rsig .sp{height:14mm;position:relative}
 .rsig img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-height:12mm;max-width:55mm}
@@ -94,23 +94,23 @@ body.mr .sheet:not(.sr),body:not(.mr) .sr{display:none!important}
 #sgc{flex:1;touch-action:none;background:#fff;border-top:2px solid var(--line);border-bottom:2px solid var(--line);
  background-image:linear-gradient(transparent calc(75% - 1px),#8da0bd calc(75% - 1px),#8da0bd 75%,transparent 75%)}
 #sgo .btns{padding:10px 14px;margin:0}
-.rsig .ts{font:6.5pt Arial,sans-serif;color:#333;margin-top:.5mm}
+.rsig .ts{font:calc(6.5pt*var(--k)) Arial,sans-serif;color:#333;margin-top:.5mm}
 /* ---- Modelo A4 (empresas) ---- */
 body.m4 .only5,body:not(.m4) .only4,body.m4 #ppap{display:none!important}
 body.m4 .sheet:not(.s4),body:not(.m4) .s4{display:none!important}
-.s4{min-height:297mm;padding:13mm 16mm 10mm;color:#000;font:10pt/1.35 Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+.s4{min-height:297mm;padding:13mm 16mm 10mm;color:#000;font:calc(10pt*var(--k))/1.35 Calibri,Carlito,"Segoe UI",Arial,sans-serif}
 .a4h{display:grid;grid-template-columns:1fr 1fr;gap:8mm;align-items:end}
-.a4m{font-size:22pt;font-weight:700;line-height:1.1;margin-bottom:1.5mm}
-.a4ti{font-size:15pt;font-weight:700;margin:7mm 0 5mm}
+.a4m{font-size:calc(22pt*var(--k));font-weight:700;line-height:1.1;margin-bottom:1.5mm}
+.a4ti{font-size:calc(15pt*var(--k));font-weight:700;margin:7mm 0 5mm}
 .a4g{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
 .a4f{margin-bottom:3.5mm}.a4f>b{display:block}
 .a4c{font-weight:700;margin-bottom:3.5mm;min-height:10mm}
 .a4l{border-top:1.3px solid #000;border-bottom:1.3px solid #000;min-height:45mm;padding:2.5mm 0;margin-top:1mm}
 .a4hd{display:flex;gap:10mm;margin:0 2mm 2mm}
 .a4rs{display:grid}
-.a4rs>span{padding:.6mm 2mm;border-bottom:.5px solid #bbb;font-size:9.5pt;line-height:1.3}
+.a4rs>span{padding:.6mm 2mm;border-bottom:.5px solid #bbb;font-size:calc(9.5pt*var(--k));line-height:1.3}
 .a4rs>.n{text-align:right;white-space:nowrap}
-.a4rs>.h{font-size:8.5pt;font-weight:700;border-bottom:1px solid #000}
+.a4rs>.h{font-size:calc(8.5pt*var(--k));font-weight:700;border-bottom:1px solid #000}
 .sv{border:2px solid var(--line);border-radius:10px;padding:10px;margin:0 0 10px;background:#f8fafd}
 .sv .del{margin-top:8px;font-size:16px;padding:8px 12px;min-height:44px;color:#b00020;border-color:#b00020}
 .sv .del.ok{background:#b00020;color:#fff}
@@ -120,7 +120,7 @@ body.m4 .sheet:not(.s4),body:not(.m4) .s4{display:none!important}
 .a4t{display:grid;grid-template-columns:62mm 52mm 14mm;background:#d9d9d9;padding:1.2mm 1.5mm;margin-top:4mm;width:max-content}
 .a4t b:nth-child(2){text-align:right;padding-right:4mm}
 .a4p{margin-top:5mm}
-.a4rg{font-size:7pt;line-height:1.3;text-align:justify;margin:6mm 0 0}
+.a4rg{font-size:calc(7pt*var(--k));line-height:1.3;text-align:justify;margin:6mm 0 0}
 .a4rg+.a4rg{margin-top:2mm;font-style:italic}
 body.full{overflow:hidden;background:#33404f}
 body.full .editor,body.full .pvt{display:none}
@@ -266,7 +266,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
    <div>
    <div class="ft">FACTURA</div>
    <div class="nro">Nº <span id="pNum"></span></div>
-   <div style="font-size:8pt;margin-top:1mm">Santiago de Compostela</div>
+   <div style="font-size:calc(8pt*var(--k));margin-top:1mm">Santiago de Compostela</div>
    <div class="ej">ORIGINAL</div>
    </div>
   </div>
@@ -275,7 +275,7 @@ body.full .sheet{transform-origin:top center;margin-top:8px}
  <div class="row"><div class="l">Recibín de D.<small>(He recibido de Don)</small></div><div class="v" id="pCli"></div><div class="l">N.I.F.:</div><div class="v" style="flex:.45" id="pNif"></div></div>
  <div class="row"><div class="l">Enderezo:<small>(Dirección)</small></div><div class="v" id="pDir"></div></div>
  <div class="row"><div class="l">a cantidade de<small>(la cantidad de)</small></div><div class="v" id="pLet"></div></div>
- <div class="row"><div class="l" style="font-size:8pt">Euros polo servicio de taxi seguinte <i>(Euros por el servicio de taxi siguiente)</i></div></div>
+ <div class="row"><div class="l" style="font-size:calc(8pt*var(--k))">Euros polo servicio de taxi seguinte <i>(Euros por el servicio de taxi siguiente)</i></div></div>
  <div class="row"><div class="l">Orixen:<small>(Origen)</small></div><div class="v" id="pOri"></div></div>
  <div class="row"><div class="l">Destino:</div><div class="v" id="pDes"></div></div>
  <div class="det">
@@ -579,13 +579,20 @@ $('bh').onclick=e=>{if(needMail(e))return;if(!hist.length){e.preventDefault();$(
 $('bu').onclick=()=>{if(!undo)return;const p=undo;undo=null;
  const i=hist.map(x=>x.num).lastIndexOf(p.num);if(i>-1)hist.splice(i,1);LS.set('f75_hist',JSON.stringify(hist));
  F.forEach(f=>{if(p.snap[f]!=null)$(f).value=p.snap[f]});setMod(p.snap.mod||'a5');drawSvc();drawHist();bar('Recuperada la factura '+p.num+'. Puedes volver a imprimirla.',false,false)};
-function fit(){const s=act(),pv=document.querySelector('.pv');s.style.transform='';pv.style.height='';pv.style.top='';
+/* Algunos móviles/visores agrandan la letra de la web: se mide y se compensa en la hoja impresa */
+function setK(){const d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;font-size:100px;line-height:1;width:1px;white-space:nowrap';d.textContent='x';document.body.appendChild(d);
+ const z=d.offsetHeight/100||1;d.remove();document.documentElement.style.setProperty('--k',String(1/z))}
+/* Si un dato no cabe en su casilla, se reduce la letra; nunca se corta */
+function fitV(){if(!isR())return;$('sr').querySelectorAll('.rr .v').forEach(e=>{e.style.fontSize='';e.style.whiteSpace='';
+ for(let p=9.2;e.scrollWidth>e.clientWidth&&p>6.4;){p=Math.round((p-.2)*10)/10;e.style.fontSize='calc('+p+'pt*var(--k))'}
+ if(e.scrollWidth>e.clientWidth){e.style.whiteSpace='normal';e.style.overflowWrap='anywhere'}})}
+function fit(){setK();fitV();const s=act(),pv=document.querySelector('.pv');s.style.transform='';pv.style.height='';pv.style.top='';
  if(!document.body.classList.contains('full')){const k=Math.min(1,(pv.clientWidth-32)/s.offsetWidth);s.style.transform='scale('+k+')';pv.style.height=(s.offsetHeight*k+30)+'px';return}
  const bh=document.querySelector('.vbar').offsetHeight;pv.style.top=bh+'px';const k=Math.min((innerWidth-16)/s.offsetWidth,(innerHeight-bh-16)/s.offsetHeight,2);s.style.transform='scale('+k+')';
  $('vt').textContent=innerWidth<innerHeight&&!isA4()?'Gira el móvil':''}
 $('bv').onclick=()=>{document.body.classList.add('full');window.scrollTo(0,0);fit()};
 $('vx').onclick=()=>{document.body.classList.remove('full');fit()};
-$('vp').onclick=()=>{document.body.classList.remove('full');fit();$('bp').click()};
+$('vp').onclick=()=>{document.body.classList.remove('full');fit();$(isR()?'rp':'bp').click()};
 addEventListener('resize',fit);
 $('bc').onclick=()=>{clearData();render();$('msg').textContent=''};
 drawHist();
@@ -603,7 +610,7 @@ function setMod(m,temp){const a4=m==='a4',rt=m==='ruta';document.body.classList.
  $('m5').classList.toggle('on',!a4&&!rt);$('m4').classList.toggle('on',a4);$('mrb').classList.toggle('on',rt);if(!temp)LS.set('f75_mod',m);
  if(a4){document.body.classList.remove('a4');$('pg').textContent='@page{size:A4 portrait;margin:0}';mkCopy()}
  else setPap(LS.get('f75_pap','a5'));
- $('pvt').textContent=a4?'Vista previa (A4 vertical)':rt?'Vista previa: hoja de ruta (A5 apaisado)':'Vista previa (A5 apaisado)';render();fit()}
+ $('pvt').textContent=a4?'Vista previa (A4 vertical)':rt?'Vista previa: hoja de ruta (A5 apaisado)':'Vista previa (A5 apaisado)';render();fit();mkCopy()}
 RK.forEach(f=>{const x=LS.get('f75_'+f,null);if(x!=null)$(f).value=x});
 $('mrb').onclick=()=>setMod('ruta');
 function rName(){return 'Hoja de ruta '+($('rfi').value||$('rfc').value||today()).replace('T',' ').replace(':','h')+'.pdf'}
